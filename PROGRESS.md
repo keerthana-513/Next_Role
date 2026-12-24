@@ -14,9 +14,13 @@
 - Step 4 (code): PDF/DOCX upload, text extraction (backend/resume.py), edit and save to profile (supabase/002_resume.sql).
   Tested: pytest 3 passed, frontend build ok. Not tested: browser upload, real Supabase.
 
+- User confirmed on real Supabase: sign in, resume upload, save.
+- Step 5 (code): sidebar, chat history and search, Gemini replies, export, attach, mic (supabase/003_chat.sql).
+  Tested: pytest (Gemini stubbed), frontend build. Not tested: real Gemini, chat UI in a browser.
+
 ## Pending
 - Add Supabase keys to .env, run the SQL, test auth for real
-- Steps 5-11
+- Steps 6-11
 
 ## Decisions
 - Theme now darkest burgundy #3B0010 on beige #F1E4CC (replaces #800020 and #FFF3E0).
@@ -29,7 +33,7 @@
 - Only the extracted resume text is saved, not the file.
 
 ## Next step
-Verify Steps 3 and 4 on real Supabase, then Step 5: chat.
+Verify Step 5, then Step 6: JD match score.
 
 ## Run
     cp .env.example .env

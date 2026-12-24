@@ -1,0 +1,47 @@
+import os
+
+import httpx
+from fastapi import APIRouter, Depends, HTTPException
+from pydantic import BaseModel, Field
+
+from resume import current_user
+
+router = APIRouter()
+SYSTEM = "You are NextRole, a career assistant. Be clear and short. Never invent facts about the user. Reply in the user's language."
+
+
+class Message(BaseModel):
+    role: str = Field(pattern="^(user|model)$")
+    text: str = Field(min_length=1, max_length=30000)
+
+
+class Chat(BaseModel):
+    messages: list[Message] = Field(min_length=1, max_length=40)
+
+
+@router.post("/chat")
+def chat(body: Chat, user=Depends(current_user)):
+    key = os.getenv("GEMINI_API_KEY")
+    if not key:
+        raise HTTPException(503, "Add GEMINI_API_KEY to .env and restart the backend")
+    model = os.getenv("GEMINI_MODEL", "gemini-3.6-flash")
+    try:
+        r = httpx.post(
+            f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
+            headers={"x-goog-api-key": key},
+            json={
+                "systemInstruction": {"parts": [{"text": SYSTEM}]},
+                "contents": [{"role": m.role, "parts": [{"text": m.text}]} for m in body.messages],
+            },
+            timeout=60,
+        )
+        r.raise_for_status()
+        parts = r.json()["candidates"][0]["content"]["parts"]
+        reply = "".join(p.get("text", "") for p in parts if not p.get("thought"))
+    except httpx.HTTPStatusError as e:
+        raise HTTPException(502, f"Gemini error {e.response.status_code}")
+    except (httpx.HTTPError, KeyError, IndexError, ValueError):
+        raise HTTPException(502, "Gemini did not reply. Try again")
+    if not reply:
+        raise HTTPException(502, "Gemini did not reply. Try again")
+    return {"reply": reply}

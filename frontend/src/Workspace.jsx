@@ -1,0 +1,25 @@
+import { useState } from 'react'
+import { Award, Bell, BookOpen, Briefcase, Calendar, ChartColumn, FileText, MessageSquare, Medal, User } from 'lucide-react'
+import Chat from './Chat.jsx'
+import Profile from './Profile.jsx'
+
+const items = [
+  ['Chat', MessageSquare], ['Profile', User], ['My Resumes', FileText], ['Job Tracker', Briefcase], ['Calendar', Calendar],
+  ['My Learnings', BookOpen], ['My Certificates', Award], ['Badges', Medal], ['Notifications', Bell], ['Progress Dashboard', ChartColumn],
+]
+
+export default function Workspace({ session }) {
+  const [page, setPage] = useState('Chat')
+  return (
+    <div className="flex h-dvh">
+      <nav className="flex shrink-0 flex-col gap-1 overflow-y-auto bg-burgundy p-2 text-white">
+        {items.map(([name, Icon]) => (
+          <button key={name} title={name} aria-label={name} onClick={() => setPage(name)} className={`cursor-pointer rounded-lg p-2 ${page === name ? 'bg-white/20' : ''}`}><Icon size={20} /></button>
+        ))}
+      </nav>
+      {page === 'Chat' && <Chat session={session} />}
+      {page === 'Profile' && <div className="flex-1 overflow-y-auto"><Profile session={session} /></div>}
+      {page !== 'Chat' && page !== 'Profile' && <main className="p-8"><h1 className="text-2xl font-bold text-burgundy">{page}</h1><p className="mt-2">Coming in a later step.</p></main>}
+    </div>
+  )
+}

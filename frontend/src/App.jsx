@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import Auth from './Auth.jsx'
 import Landing from './Landing.jsx'
-import Profile from './Profile.jsx'
+import Workspace from './Workspace.jsx'
 import { supabase } from './supabase.js'
 
 // Read before Supabase cleans up the URL
@@ -32,7 +32,7 @@ export default function App() {
 
   if (!ready) return null
   if (resetting && session) return <Auth mode="reset" setMode={setMode} onDone={finishReset} />
-  if (session) return <Profile key={session.user.id} session={session} />
+  if (session) return <Workspace key={session.user.id} session={session} />
   if (mode) return <Auth key={mode} mode={mode} setMode={setMode} initialMessage={linkError ?? ''} />
   return <Landing onAuth={setMode} />
 }
