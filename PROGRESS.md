@@ -12,6 +12,7 @@
 - Steps 3-11
 
 ## Decisions
+- Theme now darkest burgundy #3B0010 on beige #F1E4CC (replaces #800020 and #FFF3E0).
 - One .env at the repo root; only VITE_ values reach the browser.
 - Supabase, Gemini and sentence-transformers are added in the steps that use them.
 

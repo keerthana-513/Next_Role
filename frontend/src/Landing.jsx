@@ -14,8 +14,8 @@ const Sheet = ({ title, className }) => (
 
 const steps = [
   ['Learn', 'Close your skill gaps', 'bg-tint text-stone-900 sm:h-24'],
-  ['Apply', 'Send the right resume', 'bg-[#DDA9A6] text-stone-900 sm:h-28'],
-  ['Interview', 'Practise with AI', 'bg-[#A64D5E] text-white sm:h-32'],
+  ['Apply', 'Send the right resume', 'bg-[#BF9491] text-stone-900 sm:h-28'],
+  ['Interview', 'Practise with AI', 'bg-[#70303F] text-white sm:h-32'],
   ['Hired', 'Start your new role', 'bg-burgundy text-white sm:h-36'],
 ]
 
@@ -40,7 +40,7 @@ export default function Landing() {
         </section>
         <div aria-hidden="true" className="relative aspect-[6/5] w-full">
           <Sheet title="Data Analyst resume" className="left-[2%] top-[8%] -rotate-10 bg-tint" />
-          <Sheet title="ML Intern resume" className="right-[2%] top-[2%] rotate-9 bg-[#DDA9A6]" />
+          <Sheet title="ML Intern resume" className="right-[2%] top-[2%] rotate-9 bg-[#BF9491]" />
           <Sheet title="AI Intern resume" className="left-[27%] top-[16%] -rotate-1 bg-white" />
           <p className="absolute bottom-0 right-[6%] rounded-xl bg-burgundy px-4 py-3 text-sm text-white">Interview on Friday</p>
         </div>
