@@ -11,9 +11,12 @@
   Tested: build ok; sign-in error and forgot password in a headless browser with a stubbed Supabase.
   Not tested: real Supabase, sign up, password reset link, RLS policies.
 
+- Step 4 (code): PDF/DOCX upload, text extraction (backend/resume.py), edit and save to profile (supabase/002_resume.sql).
+  Tested: pytest 3 passed, frontend build ok. Not tested: browser upload, real Supabase.
+
 ## Pending
 - Add Supabase keys to .env, run the SQL, test auth for real
-- Steps 4-11
+- Steps 5-11
 
 ## Decisions
 - Theme now darkest burgundy #3B0010 on beige #F1E4CC (replaces #800020 and #FFF3E0).
@@ -23,8 +26,10 @@
 - Landing text follows the mockup, not the first prompt's headline.
 - Later: login page (Step 3) and chat (Step 5) follow the mockups.
 
+- Only the extracted resume text is saved, not the file.
+
 ## Next step
-Verify Step 3 on real Supabase, then Step 4: resume upload.
+Verify Steps 3 and 4 on real Supabase, then Step 5: chat.
 
 ## Run
     cp .env.example .env

@@ -19,3 +19,8 @@ app.add_middleware(
 @app.get("/health")
 def health():
     return {"status": "ok", "service": "nextrole-api"}
+
+
+from resume import router as resume_router  # noqa: E402
+
+app.include_router(resume_router)
