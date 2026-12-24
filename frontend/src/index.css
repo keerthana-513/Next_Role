@@ -1,0 +1,7 @@
+@import "tailwindcss";
+@theme {
+  --color-burgundy: #800020;
+  --color-cream: #FFF3E0;
+  --color-tint: #F6E0D3;
+}
+body { @apply bg-cream text-stone-900; }
