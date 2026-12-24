@@ -1,13 +1,14 @@
 import { useState } from 'react'
-import { Award, Bell, BookOpen, Briefcase, Calendar, ChartColumn, FileText, MessageSquare, Medal, Target, User } from 'lucide-react'
+import { Award, Bell, BookOpen, Briefcase, Calendar, ChartColumn, FileText, MessageSquare, Medal, Mic, Target, User } from 'lucide-react'
 import Chat from './Chat.jsx'
+import Interview from './Interview.jsx'
 import Learn from './Learn.jsx'
 import Match from './Match.jsx'
 import Profile from './Profile.jsx'
 import Resumes from './Resumes.jsx'
 
 const items = [
-  ['Chat', MessageSquare], ['Profile', User], ['JD Match', Target], ['My Resumes', FileText], ['Job Tracker', Briefcase], ['Calendar', Calendar],
+  ['Chat', MessageSquare], ['Profile', User], ['JD Match', Target], ['Mock Interview', Mic], ['My Resumes', FileText], ['Job Tracker', Briefcase], ['Calendar', Calendar],
   ['My Learnings', BookOpen], ['My Certificates', Award], ['Badges', Medal], ['Notifications', Bell], ['Progress Dashboard', ChartColumn],
 ]
 
@@ -24,8 +25,9 @@ export default function Workspace({ session }) {
       {page === 'Profile' && <div className="flex-1 overflow-y-auto"><Profile session={session} /></div>}
       {page === 'My Resumes' && <div className="flex-1 overflow-y-auto"><Resumes session={session} /></div>}
       {['My Learnings', 'My Certificates', 'Badges'].includes(page) && <div className="flex-1 overflow-y-auto"><Learn key={page} page={page} session={session} /></div>}
+      {page === 'Mock Interview' && <div className="flex-1 overflow-y-auto"><Interview session={session} /></div>}
       {page === 'JD Match' && <div className="flex-1 overflow-y-auto"><Match session={session} /></div>}
-      {!['Chat', 'Profile', 'My Resumes', 'JD Match', 'My Learnings', 'My Certificates', 'Badges'].includes(page) && <main className="p-8"><h1 className="text-2xl font-bold text-burgundy">{page}</h1><p className="mt-2">Coming in a later step.</p></main>}
+      {!['Chat', 'Profile', 'My Resumes', 'JD Match', 'Mock Interview', 'My Learnings', 'My Certificates', 'Badges'].includes(page) && <main className="p-8"><h1 className="text-2xl font-bold text-burgundy">{page}</h1><p className="mt-2">Coming in a later step.</p></main>}
     </div>
   )
 }

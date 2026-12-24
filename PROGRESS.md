@@ -33,9 +33,15 @@
   Completion is checked in the browser, so it is not tamper-proof.
   Tested: pytest (Gemini stubbed), frontend build. Not tested: real Gemini, UI, Supabase table.
 
+- User confirmed Step 8: course, quiz, mini project completed; certificate and badge earned.
+- Step 9 (code): Mock Interview page (text and voice, score, supabase/006_interviews.sql), mic typing via Gemini transcription, chat voice assistant.
+  Tested: pytest 8 passed (Gemini stubbed), build, browser run with fake mic and stubbed APIs. Not tested: real mic, real Gemini, Supabase table.
+
+- Chat history: delete and share per chat.
+
 ## Pending
 - Add Supabase keys to .env, run the SQL, test auth for real
-- Steps 9-11
+- Steps 10-11
 
 ## Decisions
 - Theme now darkest burgundy #3B0010 on beige #F1E4CC (replaces #800020 and #FFF3E0).
@@ -48,7 +54,7 @@
 - Only the extracted resume text is saved, not the file.
 
 ## Next step
-Verify Step 8, then Step 9: mock interview.
+Verify Step 9, then Step 10: job tracker.
 
 ## Run
     cp .env.example .env

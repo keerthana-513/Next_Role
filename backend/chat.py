@@ -30,7 +30,7 @@ def gemini(system, messages, json_reply=False, timeout=60):
             headers={"x-goog-api-key": key},
             json={
                 "systemInstruction": {"parts": [{"text": system}]},
-                "contents": [{"role": r, "parts": [{"text": t}]} for r, t in messages],
+                "contents": [{"role": r, "parts": t if isinstance(t, list) else [{"text": t}]} for r, t in messages],
                 **({"generationConfig": {"responseMimeType": "application/json"}} if json_reply else {}),
             },
             timeout=timeout,

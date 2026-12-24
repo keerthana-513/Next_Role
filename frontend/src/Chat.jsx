@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
+import { Share2, Trash2 } from 'lucide-react'
+import MicButton, { say } from './Voice.jsx'
 import { supabase } from './supabase.js'
 
 const API = import.meta.env.VITE_API_URL || 'http://localhost:8000'
-const Speech = window.SpeechRecognition || window.webkitSpeechRecognition
 const btn = 'cursor-pointer rounded-lg border border-burgundy/30 px-3 py-2 text-sm disabled:opacity-50'
 
 // Attached file text goes to Gemini, but the chat shows only the file name
@@ -25,6 +26,7 @@ export default function Chat({ session }) {
   const [file, setFile] = useState(null)
   const [note, setNote] = useState('')
   const [busy, setBusy] = useState(false)
+  const [voice, setVoice] = useState(false)
   const auth = { Authorization: `Bearer ${session.access_token}` }
 
   const loadChats = () => supabase.from('chats').select('id,title').order('created_at', { ascending: false })
@@ -38,6 +40,30 @@ export default function Chat({ session }) {
     const { data, error } = await supabase.from('messages').select('role,content').eq('chat_id', id).order('id')
     if (error) setNote(error.message)
     setMessages(data ?? [])
+  }
+
+  async function remove(c) {
+    if (!window.confirm(`Delete "${c.title}"? This cannot be undone.`)) return
+    const { error } = await supabase.from('chats').delete().eq('id', c.id)
+    if (error) return setNote(error.message)
+    if (c.id === chatId) openChat(null)
+    loadChats()
+  }
+
+  // Shares a copy of the text; nothing becomes public on the server
+  async function share(c) {
+    const { data, error } = await supabase.from('messages').select('role,content').eq('chat_id', c.id).order('id')
+    if (error) return setNote(error.message)
+    const text = data.map((m) => `${m.role === 'user' ? 'You' : 'NextRole'}: ${m.role === 'user' ? m.content.split(/\n\nAttached file .+?:\n/)[0] : m.content}`).join('\n\n')
+    try {
+      if (navigator.share) await navigator.share({ title: c.title, text })
+      else {
+        await navigator.clipboard.writeText(text)
+        setNote('Chat copied. Paste it anywhere to share.')
+      }
+    } catch (err) {
+      if (err.name !== 'AbortError') setNote('Could not share. Use Export chat instead.')
+    }
   }
 
   async function call(path, options) {
@@ -62,17 +88,8 @@ export default function Chat({ session }) {
     setBusy(false)
   }
 
-  function speak() {
-    const r = new Speech()
-    r.lang = navigator.language
-    r.onresult = (e) => setInput((t) => `${t} ${e.results[0][0].transcript}`.trim())
-    r.onerror = () => setNote('Could not use the mic.')
-    r.start()
-  }
-
-  async function send(e) {
-    e.preventDefault()
-    const typed = input.trim()
+  async function send(text) {
+    const typed = text.trim()
     if (!typed || busy) return
     const content = file ? `${typed}\n\nAttached file ${file.name}:\n${file.text}` : typed
     const next = [...messages, { role: 'user', content }]
@@ -98,9 +115,13 @@ export default function Chat({ session }) {
       ])
       setMessages([...next, { role: 'model', content: reply }])
       setInput('')
+      if (voice) say(reply)
       setFile(null)
       if (error) setNote(error.message)
-    } catch (err) { setNote(err.message) }
+    } catch (err) {
+      setInput(typed)
+      setNote(err.message)
+    }
     setBusy(false)
   }
 
@@ -119,7 +140,11 @@ export default function Chat({ session }) {
         <button disabled={busy} onClick={() => openChat(null)} className={btn}>New chat</button>
         <input aria-label="Search chats" placeholder="Search chats" value={search} onChange={(e) => setSearch(e.target.value)} className="rounded-lg bg-white px-3 py-2 text-sm" />
         {chats.filter((c) => c.title.toLowerCase().includes(search.toLowerCase())).map((c) => (
-          <button key={c.id} disabled={busy} onClick={() => openChat(c.id)} className={`cursor-pointer truncate rounded px-2 py-1 text-left text-sm ${c.id === chatId ? 'bg-cream font-bold' : ''}`}>{c.title}</button>
+          <div key={c.id} className={`flex items-center gap-1 rounded ${c.id === chatId ? 'bg-cream font-bold' : ''}`}>
+            <button disabled={busy} onClick={() => openChat(c.id)} className="min-w-0 flex-1 cursor-pointer truncate px-2 py-1 text-left text-sm">{c.title}</button>
+            <button disabled={busy} onClick={() => share(c)} title="Share chat" aria-label={`Share ${c.title}`} className="cursor-pointer p-1 text-burgundy"><Share2 size={15} /></button>
+            <button disabled={busy} onClick={() => remove(c)} title="Delete chat" aria-label={`Delete ${c.title}`} className="cursor-pointer p-1 text-burgundy"><Trash2 size={15} /></button>
+          </div>
         ))}
       </aside>
       <section className="flex min-h-0 flex-1 flex-col p-3">
@@ -132,9 +157,10 @@ export default function Chat({ session }) {
         </div>
         <p role="status" className="text-sm text-burgundy">{busy ? 'Please wait' : note}</p>
         {file && <button onClick={() => setFile(null)} className="self-start text-sm underline">Remove {file.name}</button>}
-        <form onSubmit={send} className="flex flex-wrap gap-2">
+        <label className="text-sm"><input type="checkbox" checked={voice} onChange={(e) => { setVoice(e.target.checked); window.speechSynthesis?.cancel() }} /> Voice assistant (speak, then hear the reply)</label>
+        <form onSubmit={(e) => { e.preventDefault(); send(input) }} className="flex flex-wrap gap-2">
           <label className={btn}>Attach<input type="file" accept=".pdf,.docx" onChange={attach} disabled={busy} className="sr-only" /></label>
-          {Speech && <button type="button" onClick={speak} className={btn}>Mic</button>}
+          <MicButton session={session} disabled={busy} onError={setNote} onText={(t) => (voice ? send(`${input} ${t}`) : setInput((v) => `${v} ${t}`.trim()))} />
           <input aria-label="Message" value={input} onChange={(e) => setInput(e.target.value)} placeholder="Type a message" className="min-w-0 flex-1 rounded-lg bg-white px-3 py-2" />
           <button disabled={busy} className="cursor-pointer rounded-lg bg-burgundy px-5 py-2 font-bold text-white disabled:opacity-60">Send</button>
         </form>
