@@ -19,3 +19,4 @@ create policy "own messages" on public.messages for all to authenticated
   using (exists (select 1 from public.chats c where c.id = chat_id and c.user_id = (select auth.uid())))
   with check (exists (select 1 from public.chats c where c.id = chat_id and c.user_id = (select auth.uid())));
 notify pgrst, 'reload schema';
+grant select, insert, update, delete on public.chats, public.messages to authenticated;

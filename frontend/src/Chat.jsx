@@ -5,6 +5,17 @@ const API = import.meta.env.VITE_API_URL || 'http://localhost:8000'
 const Speech = window.SpeechRecognition || window.webkitSpeechRecognition
 const btn = 'cursor-pointer rounded-lg border border-burgundy/30 px-3 py-2 text-sm disabled:opacity-50'
 
+// Attached file text goes to Gemini, but the chat shows only the file name
+function Bubble({ content, mine }) {
+  const [text, name] = mine ? content.split(/\n\nAttached file (.+?):\n/) : [content]
+  return (
+    <div className={`max-w-[85%] whitespace-pre-wrap break-words rounded-xl px-4 py-2 ${mine ? 'ml-auto w-fit bg-burgundy text-white' : 'bg-white'}`}>
+      {text.split(/\*\*(.+?)\*\*/).map((part, i) => (i % 2 ? <strong key={i}>{part}</strong> : part))}
+      {name && <span className="mt-2 block rounded-lg bg-white/20 px-3 py-2 text-sm">📎 {name}</span>}
+    </div>
+  )
+}
+
 export default function Chat({ session }) {
   const [chats, setChats] = useState([])
   const [chatId, setChatId] = useState(null)
@@ -116,7 +127,7 @@ export default function Chat({ session }) {
         <div className="flex-1 space-y-3 overflow-y-auto py-3">
           {!messages.length && <p className="text-center text-burgundy">Ask about your career.</p>}
           {messages.map((m, i) => (
-            <p key={i} className={`max-w-[85%] whitespace-pre-wrap break-words rounded-xl px-4 py-2 ${m.role === 'user' ? 'ml-auto bg-burgundy text-white' : 'bg-white'}`}>{m.content}</p>
+            <Bubble key={i} content={m.content} mine={m.role === 'user'} />
           ))}
         </div>
         <p role="status" className="text-sm text-burgundy">{busy ? 'Please wait' : note}</p>

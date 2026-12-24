@@ -18,6 +18,9 @@
 - Step 5 (code): sidebar, chat history and search, Gemini replies, export, attach, mic (supabase/003_chat.sql).
   Tested: pytest (Gemini stubbed), frontend build. Not tested: real Gemini, chat UI in a browser.
 
+- User confirmed Step 5: sidebar, history, Gemini reply, attach. Then fixed: attachments show as file name, bold renders, table grants added to SQL (fix build ok, not seen in browser).
+- Mic failed on user's machine (permission), not confirmed. Export not confirmed.
+
 ## Pending
 - Add Supabase keys to .env, run the SQL, test auth for real
 - Steps 6-11
