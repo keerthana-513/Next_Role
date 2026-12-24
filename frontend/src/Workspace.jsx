@@ -3,6 +3,7 @@ import { Award, Bell, BookOpen, Briefcase, Calendar, ChartColumn, FileText, Mess
 import Chat from './Chat.jsx'
 import Match from './Match.jsx'
 import Profile from './Profile.jsx'
+import Resumes from './Resumes.jsx'
 
 const items = [
   ['Chat', MessageSquare], ['Profile', User], ['JD Match', Target], ['My Resumes', FileText], ['Job Tracker', Briefcase], ['Calendar', Calendar],
@@ -20,8 +21,9 @@ export default function Workspace({ session }) {
       </nav>
       {page === 'Chat' && <Chat session={session} />}
       {page === 'Profile' && <div className="flex-1 overflow-y-auto"><Profile session={session} /></div>}
+      {page === 'My Resumes' && <div className="flex-1 overflow-y-auto"><Resumes session={session} /></div>}
       {page === 'JD Match' && <div className="flex-1 overflow-y-auto"><Match session={session} /></div>}
-      {!['Chat', 'Profile', 'JD Match'].includes(page) && <main className="p-8"><h1 className="text-2xl font-bold text-burgundy">{page}</h1><p className="mt-2">Coming in a later step.</p></main>}
+      {!['Chat', 'Profile', 'My Resumes', 'JD Match'].includes(page) && <main className="p-8"><h1 className="text-2xl font-bold text-burgundy">{page}</h1><p className="mt-2">Coming in a later step.</p></main>}
     </div>
   )
 }

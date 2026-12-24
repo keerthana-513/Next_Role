@@ -24,9 +24,13 @@
 - Step 6 (code): JD Match page. Score = 70% skill coverage (Gemini, evidence checked against resume) + 30% sentence-transformers similarity.
   Tested: pytest with Gemini and embeddings stubbed, frontend build. Not tested: real model, real Gemini, UI.
 
+- User confirmed Step 6 works.
+- Step 7 (code): My Resumes page, tailored resume built only from exact resume lines, saved by role (supabase/004_resumes.sql), PDF and Word download.
+  Tested: pytest (Gemini stubbed), frontend build. Not tested: real Gemini, UI, Supabase table.
+
 ## Pending
 - Add Supabase keys to .env, run the SQL, test auth for real
-- Steps 7-11
+- Steps 8-11
 
 ## Decisions
 - Theme now darkest burgundy #3B0010 on beige #F1E4CC (replaces #800020 and #FFF3E0).
@@ -39,7 +43,7 @@
 - Only the extracted resume text is saved, not the file.
 
 ## Next step
-Verify Step 6, then Step 7: tailored resume.
+Verify Step 7, then Step 8: roadmap and lessons.
 
 ## Run
     cp .env.example .env
