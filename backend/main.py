@@ -28,3 +28,7 @@ app.include_router(resume_router)
 from chat import router as chat_router  # noqa: E402
 
 app.include_router(chat_router)
+
+from match import router as match_router  # noqa: E402
+
+app.include_router(match_router)

@@ -1,10 +1,11 @@
 import { useState } from 'react'
-import { Award, Bell, BookOpen, Briefcase, Calendar, ChartColumn, FileText, MessageSquare, Medal, User } from 'lucide-react'
+import { Award, Bell, BookOpen, Briefcase, Calendar, ChartColumn, FileText, MessageSquare, Medal, Target, User } from 'lucide-react'
 import Chat from './Chat.jsx'
+import Match from './Match.jsx'
 import Profile from './Profile.jsx'
 
 const items = [
-  ['Chat', MessageSquare], ['Profile', User], ['My Resumes', FileText], ['Job Tracker', Briefcase], ['Calendar', Calendar],
+  ['Chat', MessageSquare], ['Profile', User], ['JD Match', Target], ['My Resumes', FileText], ['Job Tracker', Briefcase], ['Calendar', Calendar],
   ['My Learnings', BookOpen], ['My Certificates', Award], ['Badges', Medal], ['Notifications', Bell], ['Progress Dashboard', ChartColumn],
 ]
 
@@ -19,7 +20,8 @@ export default function Workspace({ session }) {
       </nav>
       {page === 'Chat' && <Chat session={session} />}
       {page === 'Profile' && <div className="flex-1 overflow-y-auto"><Profile session={session} /></div>}
-      {page !== 'Chat' && page !== 'Profile' && <main className="p-8"><h1 className="text-2xl font-bold text-burgundy">{page}</h1><p className="mt-2">Coming in a later step.</p></main>}
+      {page === 'JD Match' && <div className="flex-1 overflow-y-auto"><Match session={session} /></div>}
+      {!['Chat', 'Profile', 'JD Match'].includes(page) && <main className="p-8"><h1 className="text-2xl font-bold text-burgundy">{page}</h1><p className="mt-2">Coming in a later step.</p></main>}
     </div>
   )
 }

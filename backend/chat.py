@@ -19,8 +19,7 @@ class Chat(BaseModel):
     messages: list[Message] = Field(min_length=1, max_length=40)
 
 
-@router.post("/chat")
-def chat(body: Chat, user=Depends(current_user)):
+def gemini(system, messages, json_reply=False):
     key = os.getenv("GEMINI_API_KEY")
     if not key:
         raise HTTPException(503, "Add GEMINI_API_KEY to .env and restart the backend")
@@ -30,8 +29,9 @@ def chat(body: Chat, user=Depends(current_user)):
             f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
             headers={"x-goog-api-key": key},
             json={
-                "systemInstruction": {"parts": [{"text": SYSTEM}]},
-                "contents": [{"role": m.role, "parts": [{"text": m.text}]} for m in body.messages],
+                "systemInstruction": {"parts": [{"text": system}]},
+                "contents": [{"role": r, "parts": [{"text": t}]} for r, t in messages],
+                **({"generationConfig": {"responseMimeType": "application/json"}} if json_reply else {}),
             },
             timeout=60,
         )
@@ -44,4 +44,9 @@ def chat(body: Chat, user=Depends(current_user)):
         raise HTTPException(502, "Gemini did not reply. Try again")
     if not reply:
         raise HTTPException(502, "Gemini did not reply. Try again")
-    return {"reply": reply}
+    return reply
+
+
+@router.post("/chat")
+def chat(body: Chat, user=Depends(current_user)):
+    return {"reply": gemini(SYSTEM, [(m.role, m.text) for m in body.messages])}

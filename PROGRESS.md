@@ -21,9 +21,12 @@
 - User confirmed Step 5: sidebar, history, Gemini reply, attach. Then fixed: attachments show as file name, bold renders, table grants added to SQL (fix build ok, not seen in browser).
 - Mic failed on user's machine (permission), not confirmed. Export not confirmed.
 
+- Step 6 (code): JD Match page. Score = 70% skill coverage (Gemini, evidence checked against resume) + 30% sentence-transformers similarity.
+  Tested: pytest with Gemini and embeddings stubbed, frontend build. Not tested: real model, real Gemini, UI.
+
 ## Pending
 - Add Supabase keys to .env, run the SQL, test auth for real
-- Steps 6-11
+- Steps 7-11
 
 ## Decisions
 - Theme now darkest burgundy #3B0010 on beige #F1E4CC (replaces #800020 and #FFF3E0).
@@ -36,7 +39,7 @@
 - Only the extracted resume text is saved, not the file.
 
 ## Next step
-Verify Step 5, then Step 6: JD match score.
+Verify Step 6, then Step 7: tailored resume.
 
 ## Run
     cp .env.example .env
