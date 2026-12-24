@@ -43,6 +43,15 @@ export default function Resumes({ session }) {
     setBusy(false)
   }
 
+  const edit = (name, content) => setList((all) => all.map((r) => (r.role === name ? { ...r, content } : r)))
+
+  async function save(item) {
+    setBusy(true)
+    const { error } = await supabase.from('resumes').upsert({ user_id: session.user.id, role: item.role, content: item.content })
+    setMessage(error ? error.message : 'Changes saved.')
+    setBusy(false)
+  }
+
   async function download(item, format) {
     try {
       const blob = await (await call('/resume/export', { content: item.content, format })).blob()
@@ -68,7 +77,10 @@ export default function Resumes({ session }) {
       {list.map((item) => (
         <article key={item.role} className="mt-4 rounded-lg bg-tint p-4">
           <h2 className="font-bold">{item.role}</h2>
-          <details><summary className="cursor-pointer text-sm underline">View</summary><p className="whitespace-pre-wrap text-sm">{item.content}</p></details>
+          <details><summary className="cursor-pointer text-sm underline">View / Edit</summary>
+            <textarea aria-label={`Resume text for ${item.role}`} rows={14} value={item.content} onChange={(e) => edit(item.role, e.target.value)} className={`${field} text-sm`} />
+            <button onClick={() => save(item)} disabled={busy || !item.content.trim()} className={btn}>Save changes</button>
+          </details>
           <div className="mt-2 flex gap-2">
             <button onClick={() => download(item, 'pdf')} className={btn}>PDF</button>
             <button onClick={() => download(item, 'docx')} className={btn}>Word</button>
