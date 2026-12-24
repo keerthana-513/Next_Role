@@ -36,3 +36,7 @@ app.include_router(match_router)
 from tailor import router as tailor_router  # noqa: E402
 
 app.include_router(tailor_router)
+
+from learn import router as learn_router  # noqa: E402
+
+app.include_router(learn_router)

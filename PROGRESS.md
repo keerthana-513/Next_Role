@@ -28,9 +28,14 @@
 - Step 7 (code): My Resumes page, tailored resume built only from exact resume lines, saved by role (supabase/004_resumes.sql), PDF and Word download.
   Tested: pytest (Gemini stubbed), frontend build. Not tested: real Gemini, UI, Supabase table.
 
+- User confirmed Step 7 creates and saves a resume.
+- Step 8 (code): course (roadmap, lessons, quiz, mini project) in chosen language, certificate PDF, badges (supabase/005_courses.sql).
+  Completion is checked in the browser, so it is not tamper-proof.
+  Tested: pytest (Gemini stubbed), frontend build. Not tested: real Gemini, UI, Supabase table.
+
 ## Pending
 - Add Supabase keys to .env, run the SQL, test auth for real
-- Steps 8-11
+- Steps 9-11
 
 ## Decisions
 - Theme now darkest burgundy #3B0010 on beige #F1E4CC (replaces #800020 and #FFF3E0).
@@ -43,7 +48,7 @@
 - Only the extracted resume text is saved, not the file.
 
 ## Next step
-Verify Step 7, then Step 8: roadmap and lessons.
+Verify Step 8, then Step 9: mock interview.
 
 ## Run
     cp .env.example .env
