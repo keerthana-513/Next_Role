@@ -19,7 +19,7 @@ class Chat(BaseModel):
     messages: list[Message] = Field(min_length=1, max_length=40)
 
 
-def gemini(system, messages, json_reply=False):
+def gemini(system, messages, json_reply=False, timeout=60):
     key = os.getenv("GEMINI_API_KEY")
     if not key:
         raise HTTPException(503, "Add GEMINI_API_KEY to .env and restart the backend")
@@ -33,7 +33,7 @@ def gemini(system, messages, json_reply=False):
                 "contents": [{"role": r, "parts": [{"text": t}]} for r, t in messages],
                 **({"generationConfig": {"responseMimeType": "application/json"}} if json_reply else {}),
             },
-            timeout=60,
+            timeout=timeout,
         )
         r.raise_for_status()
         parts = r.json()["candidates"][0]["content"]["parts"]

@@ -33,7 +33,7 @@ export default function Learn({ session, page }) {
 
   async function run(task) {
     setBusy(true)
-    setMessage('Please wait')
+    setMessage('Please wait. A new course can take a few minutes.')
     try { setMessage((await task()) ?? '') } catch (err) { setMessage(err.message) }
     setBusy(false)
   }
