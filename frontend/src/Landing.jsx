@@ -1,7 +1,4 @@
-import { useState } from 'react'
-
 const serif = { fontFamily: '"DejaVu Serif", Georgia, serif' }
-const soon = 'Accounts open in Step 3.'
 
 const Sheet = ({ title, className }) => (
   <div className={`absolute w-[42%] h-[80%] rounded-lg p-3 sm:p-4 shadow-xl ${className}`}>
@@ -19,24 +16,21 @@ const steps = [
   ['Hired', 'Start your new role', 'bg-burgundy text-white sm:h-36'],
 ]
 
-export default function Landing() {
-  const [note, setNote] = useState('')
-  const open = () => setNote(soon)
+export default function Landing({ onAuth }) {
   return (
     <div className="mx-auto flex min-h-screen max-w-6xl flex-col px-5 sm:px-10">
       <header className="flex items-center justify-between py-5">
         <span className="text-xl font-bold text-burgundy">NextRole</span>
         <nav className="flex items-center gap-4 text-sm">
-          <button onClick={open} className="cursor-pointer"><span className="hidden sm:inline">Already have an account? </span>Sign in</button>
-          <button onClick={open} className="cursor-pointer rounded-full bg-burgundy px-5 py-2 font-bold text-white">Sign up</button>
+          <button onClick={() => onAuth('signin')} className="cursor-pointer"><span className="hidden sm:inline">Already have an account? </span>Sign in</button>
+          <button onClick={() => onAuth('signup')} className="cursor-pointer rounded-full bg-burgundy px-5 py-2 font-bold text-white">Sign up</button>
         </nav>
       </header>
       <main className="grid flex-1 items-center gap-10 py-6 md:grid-cols-2">
         <section>
           <h1 style={serif} className="text-4xl lg:text-6xl font-bold leading-tight text-burgundy">One you. A resume for every role.</h1>
           <p className="mt-5">“Opportunities favour the prepared.”</p>
-          <button onClick={open} className="mt-7 cursor-pointer rounded-full bg-burgundy px-6 py-3 font-bold text-white">Start with my resume</button>
-          <p role="status" className="mt-3 h-6 text-sm text-burgundy">{note}</p>
+          <button onClick={() => onAuth('signup')} className="mt-7 cursor-pointer rounded-full bg-burgundy px-6 py-3 font-bold text-white">Start with my resume</button>
         </section>
         <div aria-hidden="true" className="relative aspect-[6/5] w-full">
           <Sheet title="Data Analyst resume" className="left-[2%] top-[8%] -rotate-10 bg-tint" />

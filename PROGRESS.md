@@ -7,9 +7,13 @@
 
 - Step 2: landing page from user's mockup in burgundy/cream; replaces the status page. Build ok, checked at 1280px and 390px, no page errors. Sign in/up wait for Step 3.
 
+- Step 3 (code): sign up, sign in, forgot/reset password, sign out, profiles table with RLS (supabase/001_profiles.sql).
+  Tested: build ok; sign-in error and forgot password in a headless browser with a stubbed Supabase.
+  Not tested: real Supabase, sign up, password reset link, RLS policies.
+
 ## Pending
-- Push to GitHub (no repo URL yet)
-- Steps 3-11
+- Add Supabase keys to .env, run the SQL, test auth for real
+- Steps 4-11
 
 ## Decisions
 - Theme now darkest burgundy #3B0010 on beige #F1E4CC (replaces #800020 and #FFF3E0).
@@ -20,7 +24,7 @@
 - Later: login page (Step 3) and chat (Step 5) follow the mockups.
 
 ## Next step
-Step 3: auth.
+Verify Step 3 on real Supabase, then Step 4: resume upload.
 
 ## Run
     cp .env.example .env
