@@ -39,9 +39,16 @@
 
 - Chat history: delete and share per chat.
 
+- User confirmed Step 9: interview score saves.
+- Step 10 (code): Job Tracker page: add, change status, delete (supabase/007_jobs.sql).
+  Tested: frontend build. Not tested: browser, Supabase table.
+
+- English Communication Test (voice) with coach below 60; scores go in the interviews table.
+  Not tested: real mic, real Gemini, browser.
+
 ## Pending
 - Add Supabase keys to .env, run the SQL, test auth for real
-- Steps 10-11
+- Verify Step 10, then Step 11
 
 ## Decisions
 - Theme now darkest burgundy #3B0010 on beige #F1E4CC (replaces #800020 and #FFF3E0).
@@ -54,7 +61,7 @@
 - Only the extracted resume text is saved, not the file.
 
 ## Next step
-Verify Step 9, then Step 10: job tracker.
+Verify Step 10, then Step 11.
 
 ## Run
     cp .env.example .env

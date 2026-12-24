@@ -1,0 +1,72 @@
+import { useEffect, useState } from 'react'
+import { supabase } from './supabase.js'
+
+const statuses = ['Saved', 'Applied', 'Interview', 'Offer', 'Rejected']
+const empty = { company: '', role: '', link: '', next_date: '' }
+const field = 'mt-1 w-full min-w-0 rounded-lg border border-burgundy/30 bg-white p-2 font-normal'
+
+export default function Jobs() {
+  const [jobs, setJobs] = useState([])
+  const [form, setForm] = useState(empty)
+  const [message, setMessage] = useState('')
+  const [busy, setBusy] = useState(false)
+
+  const load = async () => {
+    const { data, error } = await supabase.from('jobs').select('*').order('created_at', { ascending: false })
+    if (error) setMessage(error.message)
+    else setJobs(data)
+  }
+  useEffect(() => { load() }, [])
+
+  async function run(query, done) {
+    setBusy(true)
+    const { error } = await query
+    if (!error) await load()
+    setMessage(error ? error.message : done)
+    setBusy(false)
+    return !error
+  }
+
+  async function add(e) {
+    e.preventDefault()
+    const row = { ...form, company: form.company.trim(), role: form.role.trim(), link: form.link.trim(), next_date: form.next_date || null }
+    if (!row.company || !row.role) return setMessage('Enter a company and a role.')
+    if (await run(supabase.from('jobs').insert(row), 'Job added.')) setForm(empty)
+  }
+
+  const input = (name, label, type = 'text') => (
+    <label className="block font-bold">{label}
+      <input type={type} value={form[name]} onChange={(e) => setForm({ ...form, [name]: e.target.value })} className={field} />
+    </label>
+  )
+
+  return (
+    <main className="mx-auto max-w-2xl px-5 py-8">
+      <h1 className="text-3xl font-bold text-burgundy">Job tracker</h1>
+      <form onSubmit={add} className="mt-4 grid gap-3 sm:grid-cols-2">
+        {input('company', 'Company')}
+        {input('role', 'Role')}
+        {input('link', 'Job link', 'url')}
+        {input('next_date', 'Next date', 'date')}
+        <button disabled={busy} className="cursor-pointer justify-self-start rounded-full bg-burgundy px-5 py-2 font-bold text-white disabled:opacity-60">Add job</button>
+      </form>
+      <p role="status" className="mt-3 text-sm text-burgundy">{message}</p>
+      {!jobs.length && <p>No jobs yet. Add the first one above.</p>}
+      {jobs.map((job) => (
+        <article key={job.id} className="mt-3 rounded-lg bg-tint p-4 break-words">
+          <h2 className="font-bold">{job.role} at {job.company}</h2>
+          {job.next_date && <p className="text-sm">Next date: {job.next_date}</p>}
+          {/^https?:\/\//i.test(job.link) && <a href={job.link} target="_blank" rel="noreferrer" className="text-sm underline">Open job post</a>}
+          <div className="mt-2 flex items-center gap-4">
+            <select aria-label={`Status of ${job.role} at ${job.company}`} value={job.status} disabled={busy} className="rounded-lg bg-white p-2"
+              onChange={(e) => run(supabase.from('jobs').update({ status: e.target.value }).eq('id', job.id), 'Status saved.')}>
+              {statuses.map((s) => <option key={s}>{s}</option>)}
+            </select>
+            <button disabled={busy} className="cursor-pointer text-sm underline"
+              onClick={() => run(supabase.from('jobs').delete().eq('id', job.id), 'Job deleted.')}>Delete</button>
+          </div>
+        </article>
+      ))}
+    </main>
+  )
+}

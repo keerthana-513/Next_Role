@@ -41,6 +41,10 @@ from learn import router as learn_router  # noqa: E402
 
 app.include_router(learn_router)
 
+from comm import router as comm_router  # noqa: E402
+
+app.include_router(comm_router)
+
 from interview import router as interview_router  # noqa: E402
 
 app.include_router(interview_router)
