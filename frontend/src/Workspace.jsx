@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Award, Speech, Bell, BookOpen, Briefcase, Calendar, ChartColumn, FileText, MessageSquare, Medal, Mic, Target, User } from 'lucide-react'
 import Chat from './Chat.jsx'
 import Communication from './Communication.jsx'
+import Dashboard from './Dashboard.jsx'
 import Dates from './Dates.jsx'
 import Interview from './Interview.jsx'
 import Jobs from './Jobs.jsx'
@@ -32,8 +33,9 @@ export default function Workspace({ session }) {
       {page === 'Job Tracker' && <div className="flex-1 overflow-y-auto"><Jobs /></div>}
       {page === 'Communication Test' && <div className="flex-1 overflow-y-auto"><Communication session={session} /></div>}
       {['Calendar', 'Notifications'].includes(page) && <div className="flex-1 overflow-y-auto"><Dates key={page} page={page} /></div>}
+      {page === 'Progress Dashboard' && <div className="flex-1 overflow-y-auto"><Dashboard /></div>}
       {page === 'JD Match' && <div className="flex-1 overflow-y-auto"><Match session={session} /></div>}
-      {!['Chat', 'Profile', 'My Resumes', 'JD Match', 'Mock Interview', 'Communication Test', 'Job Tracker', 'Calendar', 'Notifications', 'My Learnings', 'My Certificates', 'Badges'].includes(page) && <main className="p-8"><h1 className="text-2xl font-bold text-burgundy">{page}</h1><p className="mt-2">Coming in a later step.</p></main>}
+      {!['Chat', 'Profile', 'My Resumes', 'JD Match', 'Mock Interview', 'Communication Test', 'Job Tracker', 'Calendar', 'Notifications', 'Progress Dashboard', 'My Learnings', 'My Certificates', 'Badges'].includes(page) && <main className="p-8"><h1 className="text-2xl font-bold text-burgundy">{page}</h1><p className="mt-2">Coming in a later step.</p></main>}
     </div>
   )
 }

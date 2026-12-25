@@ -10,6 +10,7 @@ export default function Jobs() {
   const [form, setForm] = useState(empty)
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(false)
+  const [draft, setDraft] = useState(null)
 
   const load = async () => {
     const { data, error } = await supabase.from('jobs').select('*').order('created_at', { ascending: false })
@@ -32,6 +33,15 @@ export default function Jobs() {
     const row = { ...form, company: form.company.trim(), role: form.role.trim(), link: form.link.trim(), next_date: form.next_date || null }
     if (!row.company || !row.role) return setMessage('Enter a company and a role.')
     if (await run(supabase.from('jobs').insert(row), 'Job added.')) setForm(empty)
+  }
+
+  const followUp = (job) => setDraft({ id: job.id, text: `Subject: Following up on my ${job.role} application\n\nDear ${job.company} hiring team,\n\nI applied for the ${job.role} role and remain very interested. Could you please share an update on my application?\n\nThank you,\n[Your name]` })
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(draft.text)
+      setMessage('Draft copied. Check it before you send it.')
+    } catch { setMessage('Could not copy. Select the text and copy it.') }
   }
 
   const input = (name, label, type = 'text') => (
@@ -64,7 +74,12 @@ export default function Jobs() {
             </select>
             <button disabled={busy} className="cursor-pointer text-sm underline"
               onClick={() => run(supabase.from('jobs').delete().eq('id', job.id), 'Job deleted.')}>Delete</button>
+            {job.status === 'Applied' && <button className="cursor-pointer text-sm underline" onClick={() => followUp(job)}>Follow-up draft</button>}
           </div>
+          {draft?.id === job.id && <>
+            <textarea aria-label="Follow-up draft" rows={9} value={draft.text} onChange={(e) => setDraft({ id: job.id, text: e.target.value })} className={field} />
+            <button className="cursor-pointer text-sm underline" onClick={copy}>Copy draft</button>
+          </>}
         </article>
       ))}
     </main>

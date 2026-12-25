@@ -49,6 +49,8 @@
 - User ran 007_jobs.sql successfully.
 - Calendar and Notifications pages (in-app, from job next dates). Build only; not tested in browser.
 
+- Follow-up drafts (Applied jobs, copy only) and Progress Dashboard. Build only; not tested in browser.
+
 ## Pending
 - Add Supabase keys to .env, run the SQL, test auth for real
 - Verify Step 10, then Step 11
