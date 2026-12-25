@@ -38,18 +38,35 @@ def ask(system, text, timeout=60):
         raise HTTPException(502, "Gemini gave a bad reply. Try again")
 
 
+def problem(data):
+    """Why a course reply is unusable, or None. Turns answers like "2" into numbers."""
+    try:
+        if not data["lessons"] or not all(x["title"] and x["text"] for x in data["lessons"]):
+            return "lessons missing"
+        if not data["quiz"] or not data["project"]:
+            return "quiz or project missing"
+        for q in data["quiz"]:
+            q["answer"] = int(q["answer"])
+            if not q["question"] or q["answer"] not in range(len(q["options"])):
+                return "bad quiz question"
+    except (KeyError, TypeError, ValueError) as e:
+        return f"unexpected shape: {e!r}"
+
+
 @router.post("/learn/course")
 def course(body: Course, user=Depends(current_user)):
-    data = ask(COURSE, f"Skill: {body.skill}\nLanguage: {body.language}", timeout=180)
-    try:
-        ok = data["lessons"] and data["project"] and all(
-            len(q["options"]) > 1 and q["answer"] in range(len(q["options"])) and q["question"] for q in data["quiz"]
-        ) and data["quiz"] and all(x["title"] and x["text"] for x in data["lessons"])
-    except (KeyError, TypeError):
-        ok = False
-    if not ok:
-        raise HTTPException(502, "Gemini gave a bad reply. Try again")
-    return data
+    for attempt in (1, 2):  # long replies sometimes come back broken, so try twice
+        try:
+            data = ask(COURSE, f"Skill: {body.skill}\nLanguage: {body.language}", timeout=180)
+            reason = problem(data)
+        except HTTPException as e:
+            if e.status_code != 502:
+                raise
+            reason = e.detail
+        if not reason:
+            return data
+        print(f"Course attempt {attempt} failed: {reason}")
+    raise HTTPException(502, "Gemini gave a bad reply. Try again")
 
 
 @router.post("/learn/review")

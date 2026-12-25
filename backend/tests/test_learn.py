@@ -15,6 +15,9 @@ def test_learn(monkeypatch):
     try:
         monkeypatch.setattr(learn, "gemini", lambda *a, **k: json.dumps(good))
         assert client.post("/learn/course", json=body).status_code == 200
+        replies = iter(["not json", json.dumps({**good, "quiz": [{**good["quiz"][0], "answer": "1"}]})])
+        monkeypatch.setattr(learn, "gemini", lambda *a, **k: next(replies))
+        assert client.post("/learn/course", json=body).json()["quiz"][0]["answer"] == 1
         monkeypatch.setattr(learn, "gemini", lambda *a, **k: json.dumps({**good, "quiz": []}))
         assert client.post("/learn/course", json=body).status_code == 502
         assert client.post("/learn/certificate", json={"name": "Asha", "skill": "Docker"}).content.startswith(b"%PDF")
