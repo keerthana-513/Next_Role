@@ -10,7 +10,7 @@ const btn = 'cursor-pointer rounded-lg border border-burgundy/30 px-3 py-2 text-
 function Bubble({ content, mine }) {
   const [text, name] = mine ? content.split(/\n\nAttached file (.+?):\n/) : [content]
   return (
-    <div className={`max-w-[85%] whitespace-pre-wrap break-words rounded-xl px-4 py-2 ${mine ? 'ml-auto w-fit bg-burgundy text-white' : 'bg-white'}`}>
+    <div className={`max-w-[85%] whitespace-pre-wrap break-words rounded-xl px-4 py-2 ${mine ? 'ml-auto w-fit bg-[#70303F] text-white shadow-md' : 'panel'}`}>
       {text.split(/\*\*(.+?)\*\*/).map((part, i) => (i % 2 ? <strong key={i}>{part}</strong> : part))}
       {name && <span className="mt-2 block rounded-lg bg-white/20 px-3 py-2 text-sm">📎 {name}</span>}
     </div>
@@ -138,7 +138,7 @@ export default function Chat({ session }) {
     <div className="flex h-full min-w-0 flex-1 flex-col sm:flex-row">
       <aside className="flex max-h-40 shrink-0 flex-col gap-2 overflow-y-auto border-burgundy/20 bg-tint p-3 sm:max-h-none sm:w-60 sm:border-r">
         <button disabled={busy} onClick={() => openChat(null)} className={btn}>New chat</button>
-        <input aria-label="Search chats" placeholder="Search chats" value={search} onChange={(e) => setSearch(e.target.value)} className="rounded-lg bg-white px-3 py-2 text-sm" />
+        <input aria-label="Search chats" placeholder="Search chats" value={search} onChange={(e) => setSearch(e.target.value)} className="panel rounded-lg px-3 py-2 text-sm placeholder:text-white/70" />
         {chats.filter((c) => c.title.toLowerCase().includes(search.toLowerCase())).map((c) => (
           <div key={c.id} className={`flex items-center gap-1 rounded ${c.id === chatId ? 'bg-cream font-bold' : ''}`}>
             <button disabled={busy} onClick={() => openChat(c.id)} className="min-w-0 flex-1 cursor-pointer truncate px-2 py-1 text-left text-sm">{c.title}</button>
@@ -161,7 +161,7 @@ export default function Chat({ session }) {
         <form onSubmit={(e) => { e.preventDefault(); send(input) }} className="flex flex-wrap gap-2">
           <label className={btn}>Attach<input type="file" accept=".pdf,.docx" onChange={attach} disabled={busy} className="sr-only" /></label>
           <MicButton session={session} disabled={busy} onError={setNote} onText={(t) => (voice ? send(`${input} ${t}`) : setInput((v) => `${v} ${t}`.trim()))} />
-          <input aria-label="Message" value={input} onChange={(e) => setInput(e.target.value)} placeholder="Type a message" className="min-w-0 flex-1 rounded-lg bg-white px-3 py-2" />
+          <input aria-label="Message" value={input} onChange={(e) => setInput(e.target.value)} placeholder="Type a message" className="panel min-w-0 flex-1 rounded-lg px-3 py-2 placeholder:text-white/70" />
           <button disabled={busy} className="cursor-pointer rounded-lg bg-burgundy px-5 py-2 font-bold text-white disabled:opacity-60">Send</button>
         </form>
       </section>

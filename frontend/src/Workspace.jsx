@@ -18,13 +18,21 @@ const items = [
 
 export default function Workspace({ session }) {
   const [page, setPage] = useState('Chat')
+  const [tip, setTip] = useState(null)
+  // Fixed position, so the scrolling sidebar does not cut the name off
+  const show = (name) => (e) => {
+    const box = e.currentTarget.getBoundingClientRect()
+    setTip({ name, top: box.top + box.height / 2, left: box.right + 10 })
+  }
+  const hide = () => setTip(null)
   return (
     <div className="flex h-dvh">
       <nav className="flex shrink-0 flex-col gap-1 overflow-y-auto bg-burgundy p-2 text-white">
         {items.map(([name, Icon]) => (
-          <button key={name} title={name} aria-label={name} onClick={() => setPage(name)} className={`cursor-pointer rounded-lg p-2 ${page === name ? 'bg-white/20' : ''}`}><Icon size={20} /></button>
+          <button key={name} aria-label={name} onClick={() => { setPage(name); hide() }} onMouseEnter={show(name)} onMouseLeave={hide} onFocus={show(name)} onBlur={hide} className={`icon-btn cursor-pointer rounded-lg p-2 ${page === name ? 'bg-white/20' : ''}`}><Icon size={20} /></button>
         ))}
       </nav>
+      {tip && <span role="tooltip" style={{ top: tip.top, left: tip.left }} className="pointer-events-none fixed z-20 -translate-y-1/2 whitespace-nowrap rounded-lg bg-burgundy px-3 py-1.5 text-sm font-bold text-white shadow-lg">{tip.name}</span>}
       {page === 'Chat' && <Chat session={session} />}
       {page === 'Profile' && <div className="flex-1 overflow-y-auto"><Profile session={session} /></div>}
       {page === 'My Resumes' && <div className="flex-1 overflow-y-auto"><Resumes session={session} /></div>}

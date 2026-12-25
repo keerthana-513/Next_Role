@@ -17,3 +17,14 @@ body { @apply bg-cream text-stone-900; }
   .lift { transition: translate .2s, box-shadow .2s; }
   .lift:hover { translate: 0 -6px; box-shadow: 0 10px 20px rgb(59 0 16 / .25); }
 }
+
+/* App look: warm background, burgundy panels, cards that respond to the mouse */
+body { background: linear-gradient(160deg, #F7EEDD, #F1E4CC 45%, #E3CBB8) fixed; }
+.panel { background: var(--color-burgundy); color: white; box-shadow: 0 6px 16px rgb(59 0 16 / .25); }
+.panel h2 { color: white; }
+.panel button.bg-burgundy { background: var(--color-cream); color: var(--color-burgundy); }
+main article, main section.grid > div { box-shadow: 0 3px 10px rgb(59 0 16 / .12); transition: translate .2s, box-shadow .2s; }
+main article:hover, main section.grid > div:hover { translate: 0 -3px; box-shadow: 0 10px 22px rgb(59 0 16 / .25); }
+.icon-btn { transition: translate .15s, box-shadow .15s, background-color .15s; }
+.icon-btn:hover, .icon-btn:focus-visible { background: rgb(255 255 255 / .18); box-shadow: 0 6px 14px rgb(0 0 0 / .55); translate: 0 -2px; }
+@media (prefers-reduced-motion: no-preference) { main { animation: rise .4s ease-out backwards; } }

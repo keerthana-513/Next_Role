@@ -34,7 +34,7 @@ export default function Dashboard() {
         <h2 className="mt-6 text-xl font-bold text-burgundy">Recent scores</h2>
         {!data.scores.length && <p>No scores yet.</p>}
         {data.scores.slice(0, 8).map((s) => (
-          <p key={s.created_at} className="mt-2 rounded-lg bg-white p-3 break-words">{s.role}: <b>{s.score}/100</b> ({new Date(s.created_at).toLocaleDateString()})</p>
+          <p key={s.created_at} className="mt-2 panel rounded-lg p-3 break-words">{s.role}: <b>{s.score}/100</b> ({new Date(s.created_at).toLocaleDateString()})</p>
         ))}
       </>}
     </main>

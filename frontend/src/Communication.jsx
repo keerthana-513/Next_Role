@@ -70,7 +70,7 @@ export default function Communication({ session }) {
       {reply && mode === 'coach' && <section className="rounded-xl bg-tint p-4"><p><b>Say it like this:</b> {reply.better}</p><p>{reply.tip}</p></section>}
       {(mode === 'test' || mode === 'coach') && (
         <section className="space-y-3">
-          <p className="rounded-xl bg-white p-4">{question}</p>
+          <p className="panel rounded-xl p-4">{question}</p>
           {answer && <p>You said: {answer}</p>}
           <div className="flex flex-wrap gap-2">
             <MicButton key={question} session={session} disabled={busy} onError={setNote} onText={setAnswer} />
@@ -80,7 +80,7 @@ export default function Communication({ session }) {
         </section>
       )}
       {result && mode === 'done' && (
-        <section className="space-y-3 rounded-xl bg-white p-4">
+        <section className="space-y-3 panel rounded-xl p-4">
           <h2 className="text-xl font-bold text-burgundy">Score: {result.score}/100</h2>
           <p>{result.feedback}</p>
           {result.score < LOW && <button onClick={coach} className={btn}>Be my communication coach</button>}

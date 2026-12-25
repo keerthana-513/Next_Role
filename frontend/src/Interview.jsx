@@ -64,7 +64,7 @@ export default function Interview({ session }) {
       )}
       {question && (
         <form onSubmit={(e) => step(e, [...turns, { question, answer: answer.trim() }])} className="space-y-3">
-          <p className="rounded-xl bg-white p-4"><b>Question {turns.length + 1} of 5.</b> {question}</p>
+          <p className="panel rounded-xl p-4"><b>Question {turns.length + 1} of 5.</b> {question}</p>
           <textarea required rows={5} aria-label="Your answer" placeholder="Type or record your answer" value={answer} onChange={(e) => setAnswer(e.target.value)} className={field} />
           <div className="flex flex-wrap gap-2">
             <MicButton session={session} disabled={busy} onError={setNote} onText={(t) => setAnswer((a) => `${a} ${t}`.trim())} />
@@ -73,7 +73,7 @@ export default function Interview({ session }) {
           </div>
         </form>
       )}
-      {result && <section className="rounded-xl bg-white p-4"><h2 className="text-xl font-bold text-burgundy">Score: {result.score}/100</h2><p className="whitespace-pre-wrap">{result.feedback}</p></section>}
+      {result && <section className="panel rounded-xl p-4"><h2 className="text-xl font-bold">Score: {result.score}/100</h2><p className="whitespace-pre-wrap">{result.feedback}</p></section>}
       <p role="status" className="text-sm text-burgundy">{busy ? 'Please wait…' : note}</p>
     </main>
   )
