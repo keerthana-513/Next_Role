@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { unsupported } from './facts.js'
 import { supabase } from './supabase.js'
 
 const API = import.meta.env.VITE_API_URL || 'http://localhost:8000'
@@ -11,6 +12,7 @@ export default function Resumes({ session }) {
   const [jd, setJd] = useState('')
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(false)
+  const [check, setCheck] = useState(null)
 
   const load = () => supabase.from('resumes').select('role,content').order('role')
     .then(({ data, error }) => (error ? setMessage(error.message) : setList(data)))
@@ -43,7 +45,13 @@ export default function Resumes({ session }) {
     setBusy(false)
   }
 
-  const edit = (name, content) => setList((all) => all.map((r) => (r.role === name ? { ...r, content } : r)))
+  async function checkFacts(item) {
+    const { data, error } = await supabase.from('profiles').select('resume_text').eq('id', session.user.id).maybeSingle()
+    if (error || !data?.resume_text) return setMessage(error?.message ?? 'Save your resume in Profile first.')
+    setCheck({ role: item.role, flags: unsupported(data.resume_text, item.content) })
+  }
+
+  const edit = (name, content) => setCheck(null) || setList((all) => all.map((r) => (r.role === name ? { ...r, content } : r)))
 
   async function save(item) {
     setBusy(true)
@@ -84,7 +92,16 @@ export default function Resumes({ session }) {
           <div className="mt-2 flex gap-2">
             <button onClick={() => download(item, 'pdf')} className={btn}>PDF</button>
             <button onClick={() => download(item, 'docx')} className={btn}>Word</button>
+            <button onClick={() => checkFacts(item)} className={btn}>Check facts</button>
           </div>
+          {check?.role === item.role && (
+            <div role="status" className="mt-3 rounded-lg bg-white p-3 text-sm break-words">
+              {!check.flags.length && <p>Every line is found in your profile resume.</p>}
+              {check.flags.map((f, i) => (
+                <p key={i} className="mt-2"><b>Check this line:</b> {f.line}{f.added.length > 0 && <span className="block text-burgundy">Not in your resume: {f.added.join(', ')}</span>}</p>
+              ))}
+            </div>
+          )}
         </article>
       ))}
     </main>
