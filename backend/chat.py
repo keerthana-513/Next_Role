@@ -44,8 +44,13 @@ def gemini(system, messages, json_reply=False, timeout=60, reuse=False):
             },
             timeout=timeout,
         )
-        r = send(model)
-        if r.status_code in (429, 503) and backup:
+        try:
+            r = send(model)
+        except httpx.TimeoutException:
+            if not backup:
+                raise
+            r = None
+        if (r is None or r.status_code in (429, 503)) and backup:
             r = send(backup)
         r.raise_for_status()
         parts = r.json()["candidates"][0]["content"]["parts"]
