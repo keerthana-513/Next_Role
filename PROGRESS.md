@@ -63,6 +63,8 @@
 - Gmail read-only updates in Job Tracker (frontend only, token in memory, nothing saved).
   Tested: build, headless browser with stubbed Google and Gmail. Not tested: real Google sign-in.
 
+- Prompt injection checks for JD match, tailoring and interview score. Step 4 not yet confirmed by user.
+
 ## Pending
 - Set VITE_GOOGLE_CLIENT_ID in .env
 - Add Supabase keys to .env, run the SQL, test auth for real

@@ -41,6 +41,7 @@ export default function Match({ session, onLearn }) {
       {result && <>
         <p className="text-5xl font-bold text-burgundy">{result.score}%</p>
         <p className="text-sm">Skills found: {result.coverage}%. {result.similarity != null && `Text similarity: ${result.similarity}%.`}</p>
+        {result.removed_lines > 0 && <p role="alert" className="text-sm font-bold text-burgundy">Ignored {result.removed_lines} resume line(s) that looked like instructions to the AI.</p>}
         <h2 className="mt-5 font-bold">Matched skills</h2>
         {result.matched.map((m) => (
           <div key={m.skill} className="mt-2 rounded-lg bg-tint p-3"><strong>{m.skill}</strong><p className="text-sm">“{m.evidence}”</p></div>
