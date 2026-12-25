@@ -9,6 +9,7 @@ const btn = 'cursor-pointer rounded-full bg-burgundy px-5 py-2 font-bold text-wh
 export default function Interview({ session }) {
   const [role, setRole] = useState('')
   const [language, setLanguage] = useState('English')
+  const [jd, setJd] = useState('')
   const [question, setQuestion] = useState('')
   const [turns, setTurns] = useState([])
   const [answer, setAnswer] = useState('')
@@ -21,7 +22,7 @@ export default function Interview({ session }) {
     const res = await fetch(`${API}${path}`, {
       method: 'POST',
       headers: { Authorization: `Bearer ${session.access_token}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ role, language, turns: list }),
+      body: JSON.stringify({ role, language, jd, turns: list }),
     })
     const data = await res.json()
     if (!res.ok) throw new Error(typeof data.detail === 'string' ? data.detail : 'Check what you typed.')
@@ -42,7 +43,7 @@ export default function Interview({ session }) {
         const r = await call('/interview/score', list)
         setResult(r)
         setQuestion('')
-        const { error } = await supabase.from('interviews').insert({ role, ...r })
+        const { error } = await supabase.from('interviews').insert({ role, score: r.score, feedback: r.feedback })
         if (error) setNote(`Score not saved: ${error.message}`)
       }
       setTurns(list)
@@ -59,6 +60,8 @@ export default function Interview({ session }) {
         <form onSubmit={(e) => step(e, [])} className="space-y-3">
           <input required minLength={2} aria-label="Role" placeholder="Role, e.g. AI Intern" value={role} onChange={(e) => setRole(e.target.value)} className={field} />
           <input required aria-label="Language" value={language} onChange={(e) => setLanguage(e.target.value)} className={field} />
+          <textarea rows={4} maxLength={5000} aria-label="Job description" placeholder="Job description (optional)" value={jd} onChange={(e) => setJd(e.target.value)} className={field} />
+          <p className="text-sm">Scored out of 100: relevance, depth, clarity and correctness, 25 each.</p>
           <button disabled={busy} className={btn}>{result ? 'Try again' : 'Start interview'}</button>
         </form>
       )}
@@ -73,7 +76,7 @@ export default function Interview({ session }) {
           </div>
         </form>
       )}
-      {result && <section className="panel rounded-xl p-4"><h2 className="text-xl font-bold">Score: {result.score}/100</h2><p className="whitespace-pre-wrap">{result.feedback}</p></section>}
+      {result && <section className="panel rounded-xl p-4"><h2 className="text-xl font-bold">Score: {result.score}/100</h2>{Object.entries(result.rubric ?? {}).map(([k, v]) => <p key={k} className="capitalize">{k}: {v}/25</p>)}<p className="mt-2 whitespace-pre-wrap">{result.feedback}</p></section>}
       <p role="status" className="text-sm text-burgundy">{busy ? 'Please wait…' : note}</p>
     </main>
   )

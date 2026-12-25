@@ -6,10 +6,10 @@ const API = import.meta.env.VITE_API_URL || 'http://localhost:8000'
 const field = 'mt-2 w-full rounded-lg border border-burgundy/30 bg-white p-2 font-normal'
 const btn = 'cursor-pointer rounded-full bg-burgundy px-5 py-2 font-bold text-white disabled:opacity-60'
 
-export default function Learn({ session, page }) {
+export default function Learn({ session, page, initialSkill = '' }) {
   const [courses, setCourses] = useState([])
   const [open, setOpen] = useState(null)
-  const [skill, setSkill] = useState('')
+  const [skill, setSkill] = useState(initialSkill)
   const [language, setLanguage] = useState('English')
   const [picks, setPicks] = useState({})
   const [answer, setAnswer] = useState('')

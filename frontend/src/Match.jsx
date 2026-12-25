@@ -3,7 +3,7 @@ import { supabase } from './supabase.js'
 
 const API = import.meta.env.VITE_API_URL || 'http://localhost:8000'
 
-export default function Match({ session }) {
+export default function Match({ session, onLearn }) {
   const [jd, setJd] = useState('')
   const [result, setResult] = useState(null)
   const [message, setMessage] = useState('')
@@ -46,7 +46,13 @@ export default function Match({ session }) {
           <div key={m.skill} className="mt-2 rounded-lg bg-tint p-3"><strong>{m.skill}</strong><p className="text-sm">“{m.evidence}”</p></div>
         ))}
         <h2 className="mt-5 font-bold">Missing skills</h2>
-        <ul className="list-disc pl-5">{result.missing.map((s) => <li key={s}>{s}</li>)}</ul>
+        {!result.missing.length && <p>No missing skills found.</p>}
+        <ul>{result.missing.map((s) => (
+          <li key={s} className="mt-2 flex items-center justify-between gap-3 rounded-lg bg-tint p-3">
+            <span className="min-w-0 break-words">{s}</span>
+            <button onClick={() => onLearn(s.slice(0, 60))} className="shrink-0 cursor-pointer rounded-full bg-burgundy px-4 py-1 text-sm font-bold text-white">Learn this</button>
+          </li>
+        ))}</ul>
       </>}
     </main>
   )
