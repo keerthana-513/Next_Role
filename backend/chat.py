@@ -45,12 +45,14 @@ def gemini(system, messages, json_reply=False, timeout=60, reuse=False):
             timeout=timeout,
         )
         r = send(model)
-        if r.status_code == 429 and backup:
+        if r.status_code in (429, 503) and backup:
             r = send(backup)
         r.raise_for_status()
         parts = r.json()["candidates"][0]["content"]["parts"]
         reply = "".join(p.get("text", "") for p in parts if not p.get("thought"))
     except httpx.HTTPStatusError as e:
+        if e.response.status_code == 503:
+            raise HTTPException(503, "The AI service is overloaded right now. Try again in a minute.")
         if e.response.status_code == 429:
             raise HTTPException(429, "The AI is busy. Try again in a minute. If it continues, today's limit may be used up.")
         raise HTTPException(502, f"Gemini error {e.response.status_code}")
