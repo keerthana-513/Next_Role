@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Medal } from 'lucide-react'
+import Logo from './Logo.jsx'
 import { supabase } from './supabase.js'
 
 const API = import.meta.env.VITE_API_URL || 'http://localhost:8000'
@@ -15,6 +15,8 @@ export default function Learn({ session, page }) {
   const [answer, setAnswer] = useState('')
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(false)
+  const [fullName, setFullName] = useState('')
+  const [preview, setPreview] = useState(null)
 
   const load = () => supabase.from('courses').select('skill,data,completed_at').order('skill')
     .then(({ data, error }) => (error ? setMessage(error.message) : setCourses(data)))
@@ -65,15 +67,20 @@ export default function Learn({ session, page }) {
     return `Completed. Certificate and badge earned. ${result.feedback}`
   })
 
+  const certificate = async (course) => (await call('/learn/certificate', { name: fullName.trim(), skill: course.skill })).blob()
+
+  const view = (course) => run(async () => {
+    const url = URL.createObjectURL(await certificate(course))
+    setPreview((old) => { if (old) URL.revokeObjectURL(old.url); return { skill: course.skill, url } })
+  })
+
   const download = (course) => run(async () => {
-    const { data } = await supabase.from('profiles').select('resume_text').eq('id', session.user.id).maybeSingle()
-    const name = data?.resume_text?.split('\n')[0].trim().slice(0, 80) || session.user.email
-    const blob = await (await call('/learn/certificate', { name, skill: course.skill })).blob()
+    const url = URL.createObjectURL(await certificate(course))
     const a = document.createElement('a')
-    a.href = URL.createObjectURL(blob)
+    a.href = url
     a.download = `${course.skill} certificate.pdf`
     a.click()
-    URL.revokeObjectURL(a.href)
+    setTimeout(() => URL.revokeObjectURL(url), 1000)
   })
 
   const done = courses.filter((c) => c.completed_at)
@@ -83,13 +90,26 @@ export default function Learn({ session, page }) {
       <h1 className="text-3xl font-bold text-burgundy">{page}</h1>
       <p role="status" className="mt-2 text-sm text-burgundy">{message}</p>
       {page !== 'My Learnings' && !done.length && <p className="mt-3">Finish a course in My Learnings to earn one.</p>}
+      {page === 'My Certificates' && done.length > 0 && <label className="mt-3 block font-bold">Your full name (as it should appear)
+        <input value={fullName} maxLength={80} onChange={(e) => { setFullName(e.target.value); setPreview(null) }} className={field} />
+      </label>}
       {page === 'My Certificates' && done.map((c) => (
-        <div key={c.skill} className="mt-3 flex items-center justify-between rounded-lg bg-tint p-4">
-          <strong>{c.skill}</strong><button disabled={busy} onClick={() => download(c)} className={btn}>Download</button>
-        </div>
+        <article key={c.skill} className="mt-4 rounded-lg border-4 border-burgundy bg-[#FBF5E9] p-4 text-center text-burgundy">
+          <Logo className="mx-auto h-10 w-10" />
+          <h2 className="text-xl font-bold">Certificate of Completion</h2>
+          <p className="text-lg font-bold italic break-words">{fullName.trim() || 'Your name'}</p>
+          <p className="text-sm">{c.skill} course on NextRole</p>
+          <div className="mt-3 flex justify-center gap-3">
+            <button disabled={busy || !fullName.trim()} onClick={() => view(c)} className={btn}>View</button>
+            <button disabled={busy || !fullName.trim()} onClick={() => download(c)} className={btn}>Download</button>
+          </div>
+          {preview?.skill === c.skill && <iframe title={`${c.skill} certificate`} src={preview.url} className="mt-3 aspect-[297/210] w-full" />}
+        </article>
       ))}
-      {page === 'Badges' && <div className="mt-3 flex flex-wrap gap-3">
-        {done.map((c) => <div key={c.skill} className="flex w-32 flex-col items-center rounded-lg bg-tint p-4 text-center text-burgundy"><Medal size={40} /><strong>{c.skill}</strong></div>)}
+      {page === 'Badges' && <div className="mt-3 flex flex-wrap gap-4">
+        {done.map((c) => <div key={c.skill} className="flex h-36 w-36 flex-col items-center justify-center rounded-full border-4 border-[#BF9491] bg-burgundy p-3 text-center text-white shadow-lg">
+          <Logo className="h-10 w-10" /><strong className="text-sm break-words">{c.skill}</strong><span className="text-xs">NextRole</span>
+        </div>)}
       </div>}
       {page === 'My Learnings' && <>
         <label className="mt-3 block font-bold">Skill to learn

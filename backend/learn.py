@@ -1,14 +1,9 @@
-import io
 import json
-from datetime import date
-from xml.sax.saxutils import escape
 
 from fastapi import APIRouter, Depends, HTTPException, Response
 from pydantic import BaseModel, Field
-from reportlab.lib.pagesizes import A4, landscape
-from reportlab.lib.styles import getSampleStyleSheet
-from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer
 
+from certificate import draw
 from chat import gemini
 from resume import current_user
 
@@ -67,11 +62,11 @@ def review(body: Project, user=Depends(current_user)):
 
 @router.post("/learn/certificate")
 def certificate(body: Certificate, user=Depends(current_user)):
-    s = getSampleStyleSheet()
-    buf = io.BytesIO()
-    story = [Spacer(1, 90)]
-    for text, style in [("Certificate of Completion", "Title"), (body.name, "Title"), ("completed the NextRole course on", "Title"),
-                        (body.skill, "Title"), (date.today().strftime("%d %B %Y"), "BodyText")]:
-        story += [Paragraph(escape(text), s[style]), Spacer(1, 16)]
-    SimpleDocTemplate(buf, pagesize=landscape(A4)).build(story)
-    return Response(buf.getvalue(), media_type="application/pdf")
+    name = " ".join(body.name.split())
+    try:
+        (name + body.skill).encode("cp1252")  # the PDF fonts cover English letters only
+    except UnicodeEncodeError:
+        raise HTTPException(422, "Type your name and course in English letters")
+    if not name:
+        raise HTTPException(422, "Type your full name")
+    return Response(draw(name, body.skill, user["id"]), media_type="application/pdf")

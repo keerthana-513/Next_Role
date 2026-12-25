@@ -55,6 +55,8 @@
 
 - LIGHT_MODE=1 and backend/requirements-deploy.txt for free hosting (not deployed yet).
 
+- Certificate with logo and private signature (backend/private/, not in git; SIGNATURE_B64 on hosting). Badge logo.
+
 ## Pending
 - Add Supabase keys to .env, run the SQL, test auth for real
 - Verify Step 10, then Step 11
