@@ -1,3 +1,5 @@
+import hashlib
+import json
 import os
 
 import httpx
@@ -19,14 +21,21 @@ class Chat(BaseModel):
     messages: list[Message] = Field(min_length=1, max_length=40)
 
 
-def gemini(system, messages, json_reply=False, timeout=60):
+cache = {}  # replies for identical requests; in memory, so a restart clears it
+
+
+def gemini(system, messages, json_reply=False, timeout=60, reuse=False):
+    saved = hashlib.sha256(json.dumps([system, messages]).encode()).hexdigest()
+    if reuse and saved in cache:
+        return cache[saved]
     key = os.getenv("GEMINI_API_KEY")
     if not key:
         raise HTTPException(503, "Add GEMINI_API_KEY to .env and restart the backend")
     model = os.getenv("GEMINI_MODEL", "gemini-3.6-flash")
+    backup = os.getenv("GEMINI_FALLBACK_MODEL")
     try:
-        r = httpx.post(
-            f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
+        send = lambda name: httpx.post(
+            f"https://generativelanguage.googleapis.com/v1beta/models/{name}:generateContent",
             headers={"x-goog-api-key": key},
             json={
                 "systemInstruction": {"parts": [{"text": system}]},
@@ -35,6 +44,9 @@ def gemini(system, messages, json_reply=False, timeout=60):
             },
             timeout=timeout,
         )
+        r = send(model)
+        if r.status_code == 429 and backup:
+            r = send(backup)
         r.raise_for_status()
         parts = r.json()["candidates"][0]["content"]["parts"]
         reply = "".join(p.get("text", "") for p in parts if not p.get("thought"))
@@ -46,6 +58,12 @@ def gemini(system, messages, json_reply=False, timeout=60):
         raise HTTPException(502, "Gemini did not reply. Try again")
     if not reply:
         raise HTTPException(502, "Gemini did not reply. Try again")
+    if reuse:
+        try:
+            json.loads(reply)  # never keep a broken JSON reply
+            cache[saved] = reply
+        except ValueError:
+            pass
     return reply
 
 

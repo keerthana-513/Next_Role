@@ -35,7 +35,7 @@ class Export(BaseModel):
 
 @router.post("/resume/tailor")
 def tailor(body: Tailor, user=Depends(current_user)):
-    raw = gemini(PROMPT, [("user", f"JOB DESCRIPTION:\n{body.jd}\n\nRESUME:\n{body.resume}")], json_reply=True)
+    raw = gemini(PROMPT, [("user", f"JOB DESCRIPTION:\n{body.jd}\n\nRESUME:\n{body.resume}")], json_reply=True, reuse=True)
     source = norm(body.resume)
     out = [x.strip() for x in body.resume.splitlines() if x.strip()][:3]  # name, headline, contact
     try:

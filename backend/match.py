@@ -40,7 +40,7 @@ def norm(text):
 
 @router.post("/match")
 def match(body: Match, user=Depends(current_user)):
-    raw = gemini(PROMPT, [("user", f"JOB DESCRIPTION:\n{body.jd}\n\nRESUME:\n{body.resume}")], json_reply=True)
+    raw = gemini(PROMPT, [("user", f"JOB DESCRIPTION:\n{body.jd}\n\nRESUME:\n{body.resume}")], json_reply=True, reuse=True)
     try:
         skills = [(str(s["skill"]), str(s.get("evidence") or "")) for s in json.loads(raw)["skills"]]
     except (ValueError, KeyError, TypeError, AttributeError):
