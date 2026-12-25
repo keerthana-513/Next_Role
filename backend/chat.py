@@ -39,6 +39,8 @@ def gemini(system, messages, json_reply=False, timeout=60):
         parts = r.json()["candidates"][0]["content"]["parts"]
         reply = "".join(p.get("text", "") for p in parts if not p.get("thought"))
     except httpx.HTTPStatusError as e:
+        if e.response.status_code == 429:
+            raise HTTPException(429, "The AI is busy. Try again in a minute. If it continues, today's limit may be used up.")
         raise HTTPException(502, f"Gemini error {e.response.status_code}")
     except (httpx.HTTPError, KeyError, IndexError, ValueError):
         raise HTTPException(502, "Gemini did not reply. Try again")

@@ -5,9 +5,12 @@ from dotenv import load_dotenv
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from limit import limit_ai
+
 load_dotenv(Path(__file__).resolve().parent.parent / ".env")
 
 app = FastAPI(title="NextRole API")
+app.middleware("http")(limit_ai)  # added before CORS so its replies keep CORS headers
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[os.getenv("FRONTEND_ORIGIN", "http://localhost:5173")],

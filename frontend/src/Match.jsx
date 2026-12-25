@@ -40,7 +40,7 @@ export default function Match({ session }) {
       <p role="status" className="mt-3 text-sm text-burgundy">{message}</p>
       {result && <>
         <p className="text-5xl font-bold text-burgundy">{result.score}%</p>
-        <p className="text-sm">Skills found: {result.coverage}%. Text similarity: {result.similarity}%.</p>
+        <p className="text-sm">Skills found: {result.coverage}%. {result.similarity != null && `Text similarity: ${result.similarity}%.`}</p>
         <h2 className="mt-5 font-bold">Matched skills</h2>
         {result.matched.map((m) => (
           <div key={m.skill} className="mt-2 rounded-lg bg-tint p-3"><strong>{m.skill}</strong><p className="text-sm">“{m.evidence}”</p></div>

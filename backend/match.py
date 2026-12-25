@@ -1,4 +1,5 @@
 import json
+import os
 import re
 from functools import lru_cache
 
@@ -51,11 +52,12 @@ def match(body: Match, user=Depends(current_user)):
     matched = [{"skill": s, "evidence": e} for s, e in skills if e and norm(e) in resume]
     found = {m["skill"] for m in matched}
     coverage = len(matched) / len(skills)
-    sim = similarity(body.jd, body.resume)
+    # LIGHT_MODE=1 skips the model on small servers: the score is skill coverage only
+    sim = None if os.getenv("LIGHT_MODE") == "1" else similarity(body.jd, body.resume)
     return {
-        "score": round(100 * (0.7 * coverage + 0.3 * sim)),
+        "score": round(100 * (coverage if sim is None else 0.7 * coverage + 0.3 * sim)),
         "coverage": round(100 * coverage),
-        "similarity": round(100 * sim),
+        "similarity": None if sim is None else round(100 * sim),
         "matched": matched,
         "missing": [s for s, _ in skills if s not in found],
     }

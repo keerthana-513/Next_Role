@@ -51,6 +51,10 @@
 
 - Follow-up drafts (Applied jobs, copy only) and Progress Dashboard. Build only; not tested in browser.
 
+- Friendly AI busy message and 15/minute per-user limit on AI routes.
+
+- LIGHT_MODE=1 and backend/requirements-deploy.txt for free hosting (not deployed yet).
+
 ## Pending
 - Add Supabase keys to .env, run the SQL, test auth for real
 - Verify Step 10, then Step 11
