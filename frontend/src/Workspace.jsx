@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { Award, Speech, Bell, BookOpen, Briefcase, Calendar, ChartColumn, FileText, MessageSquare, Medal, Mic, Target, User } from 'lucide-react'
+import { Search, Award, Speech, Bell, BookOpen, Briefcase, Calendar, ChartColumn, FileText, MessageSquare, Medal, Mic, Target, User } from 'lucide-react'
+import Ask from './Ask.jsx'
 import Chat from './Chat.jsx'
 import Communication from './Communication.jsx'
 import Dashboard from './Dashboard.jsx'
@@ -12,7 +13,7 @@ import Profile from './Profile.jsx'
 import Resumes from './Resumes.jsx'
 
 const items = [
-  ['Chat', MessageSquare], ['Profile', User], ['JD Match', Target], ['Mock Interview', Mic], ['Communication Test', Speech], ['My Resumes', FileText], ['Job Tracker', Briefcase], ['Calendar', Calendar],
+  ['Chat', MessageSquare], ['Profile', User], ['JD Match', Target], ['Mock Interview', Mic], ['Ask My Docs', Search], ['Communication Test', Speech], ['My Resumes', FileText], ['Job Tracker', Briefcase], ['Calendar', Calendar],
   ['My Learnings', BookOpen], ['My Certificates', Award], ['Badges', Medal], ['Notifications', Bell], ['Progress Dashboard', ChartColumn],
 ]
 
@@ -44,8 +45,9 @@ export default function Workspace({ session }) {
       {page === 'Communication Test' && <div className="flex-1 overflow-y-auto"><Communication session={session} /></div>}
       {['Calendar', 'Notifications'].includes(page) && <div className="flex-1 overflow-y-auto"><Dates key={page} page={page} /></div>}
       {page === 'Progress Dashboard' && <div className="flex-1 overflow-y-auto"><Dashboard /></div>}
+      {page === 'Ask My Docs' && <div className="flex-1 overflow-y-auto"><Ask session={session} /></div>}
       {page === 'JD Match' && <div className="flex-1 overflow-y-auto"><Match session={session} onLearn={learn} /></div>}
-      {!['Chat', 'Profile', 'My Resumes', 'JD Match', 'Mock Interview', 'Communication Test', 'Job Tracker', 'Calendar', 'Notifications', 'Progress Dashboard', 'My Learnings', 'My Certificates', 'Badges'].includes(page) && <main className="p-8"><h1 className="text-2xl font-bold text-burgundy">{page}</h1><p className="mt-2">Coming in a later step.</p></main>}
+      {!['Chat', 'Profile', 'My Resumes', 'JD Match', 'Mock Interview', 'Communication Test', 'Job Tracker', 'Calendar', 'Notifications', 'Progress Dashboard', 'Ask My Docs', 'My Learnings', 'My Certificates', 'Badges'].includes(page) && <main className="p-8"><h1 className="text-2xl font-bold text-burgundy">{page}</h1><p className="mt-2">Coming in a later step.</p></main>}
     </div>
   )
 }

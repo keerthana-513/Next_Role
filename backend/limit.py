@@ -4,7 +4,7 @@ import time
 from fastapi.responses import JSONResponse
 
 LIMIT, WINDOW = 15, 60  # requests per user per 60 seconds
-AI_PATHS = ("/chat", "/match", "/resume/tailor", "/learn/course", "/learn/review", "/comm/", "/voice/", "/interview/")
+AI_PATHS = ("/chat", "/match", "/resume/tailor", "/learn/course", "/learn/review", "/comm/", "/rag/", "/voice/", "/interview/")
 hits = {}
 
 
