@@ -51,13 +51,20 @@ def embedding(resume, skills):
 CACHE = Path(__file__).parent / ".compare_cache.json"
 
 
+def skill_list(data):
+    """Gemini sometimes sends a bare list, or wraps the object in a list."""
+    if isinstance(data, list) and data and isinstance(data[0], dict) and "skills" in data[0]:
+        data = data[0]
+    return data["skills"] if isinstance(data, dict) else data
+
+
 def app_method(resume, skills):
     """The app's rule: Gemini quotes evidence, and it counts only if it is really in the resume."""
     cache = json.loads(CACHE.read_text()) if CACHE.exists() else {}
     key = f"{resume}|{skills}"
     if key not in cache:
         raw = gemini(PROMPT, [("user", f"JOB DESCRIPTION:\nRequires {', '.join(skills)}.\n\nRESUME:\n{resume}")], json_reply=True)
-        cache[key] = json.loads(raw)["skills"]
+        cache[key] = skill_list(json.loads(raw))
         CACHE.write_text(json.dumps(cache))
         time.sleep(6)  # stay under the per-minute limit
     found = [str(x["skill"]).lower() for x in cache[key] if x.get("evidence") and norm(x["evidence"]) in norm(resume)]
