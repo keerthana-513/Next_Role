@@ -5,3 +5,15 @@
   --color-tint: #E3CBB8;
 }
 body { @apply bg-cream text-stone-900; }
+
+/* Landing page motion. Uses translate and scale, so the sheets keep their tilt. Off for reduced motion. */
+@keyframes rise { from { opacity: 0; translate: 0 28px; } }
+@keyframes float { 50% { translate: 0 -10px; } }
+@keyframes grow { from { scale: 0 1; } }
+@media (prefers-reduced-motion: no-preference) {
+  .rise { animation: rise .7s ease-out var(--delay, 0s) backwards; }
+  .float { animation: rise .7s ease-out var(--delay, 0s) backwards, float 5s ease-in-out calc(var(--delay, 0s) + .7s) infinite; }
+  .grow { transform-origin: left; animation: grow .8s ease-out .8s backwards; }
+  .lift { transition: translate .2s, box-shadow .2s; }
+  .lift:hover { translate: 0 -6px; box-shadow: 0 10px 20px rgb(59 0 16 / .25); }
+}
