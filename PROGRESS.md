@@ -57,7 +57,11 @@
 
 - Certificate with logo and private signature (backend/private/, not in git; SIGNATURE_B64 on hosting). Badge logo.
 
+- Job Tracker: approve before applying, then save proof (text or file) (supabase/008_job_proof.sql).
+  Tested: build, headless browser with stubbed Supabase. Not tested: real Supabase, file upload. Enforced in the UI only.
+
 ## Pending
+- Step 10: Gmail read-only updates (needs a Google OAuth client)
 - Add Supabase keys to .env, run the SQL, test auth for real
 - Verify Step 10, then Step 11
 
@@ -72,7 +76,7 @@
 - Only the extracted resume text is saved, not the file.
 
 ## Next step
-Verify Step 10, then Step 11.
+Verify approval and proof, then Gmail, then Step 11.
 
 ## Run
     cp .env.example .env

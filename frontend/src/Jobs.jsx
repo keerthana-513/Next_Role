@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import Apply from './Apply.jsx'
 import { supabase } from './supabase.js'
 
 const statuses = ['Saved', 'Applied', 'Interview', 'Offer', 'Rejected']
@@ -70,12 +71,16 @@ export default function Jobs() {
           <div className="mt-2 flex items-center gap-4">
             <select aria-label={`Status of ${job.role} at ${job.company}`} value={job.status} disabled={busy} className="rounded-lg bg-white p-2"
               onChange={(e) => run(supabase.from('jobs').update({ status: e.target.value }).eq('id', job.id), 'Status saved.')}>
-              {statuses.map((s) => <option key={s}>{s}</option>)}
+              {statuses.filter((s) => job.status !== 'Saved' || s === 'Saved' || s === 'Rejected').map((s) => <option key={s}>{s}</option>)}
             </select>
             <button disabled={busy} className="cursor-pointer text-sm underline"
-              onClick={() => run(supabase.from('jobs').delete().eq('id', job.id), 'Job deleted.')}>Delete</button>
+              onClick={() => {
+                if (job.proof_file) supabase.storage.from('proofs').remove([job.proof_file])
+                run(supabase.from('jobs').delete().eq('id', job.id), 'Job deleted.')
+              }}>Delete</button>
             {job.status === 'Applied' && <button className="cursor-pointer text-sm underline" onClick={() => followUp(job)}>Follow-up draft</button>}
           </div>
+          <Apply job={job} busy={busy} run={run} />
           {draft?.id === job.id && <>
             <textarea aria-label="Follow-up draft" rows={9} value={draft.text} onChange={(e) => setDraft({ id: job.id, text: e.target.value })} className={field} />
             <button className="cursor-pointer text-sm underline" onClick={copy}>Copy draft</button>
