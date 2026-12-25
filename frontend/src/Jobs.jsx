@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import Apply from './Apply.jsx'
+import Gmail from './Gmail.jsx'
 import { supabase } from './supabase.js'
 
 const statuses = ['Saved', 'Applied', 'Interview', 'Offer', 'Rejected']
@@ -62,6 +63,7 @@ export default function Jobs() {
         <button disabled={busy} className="cursor-pointer justify-self-start rounded-full bg-burgundy px-5 py-2 font-bold text-white disabled:opacity-60">Add job</button>
       </form>
       <p role="status" className="mt-3 text-sm text-burgundy">{message}</p>
+      <Gmail jobs={jobs} />
       {!jobs.length && <p>No jobs yet. Add the first one above.</p>}
       {jobs.map((job) => (
         <article key={job.id} className="mt-3 rounded-lg bg-tint p-4 break-words">
