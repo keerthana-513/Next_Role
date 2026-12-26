@@ -90,3 +90,5 @@ Verify approval, proof and Gmail, then Step 11.
     cd backend && uvicorn main:app --reload
     # second terminal
     cd frontend && npm install && npm run dev
+
+- Course completion now checked by the backend (supabase/010_course_check.sql). Tested with a stubbed database; not tested on real Supabase.

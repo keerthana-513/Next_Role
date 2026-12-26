@@ -40,13 +40,6 @@ export default function Learn({ session, page, initialSkill = '' }) {
     setBusy(false)
   }
 
-  async function save(course) {
-    const { error } = await supabase.from('courses').upsert({ user_id: session.user.id, ...course })
-    if (error) throw error
-    setOpen(course)
-    await load()
-  }
-
   const start = () => run(async () => {
     const name = skill.trim()
     const old = courses.find((c) => c.skill.toLowerCase() === name.toLowerCase() && c.completed_at)
@@ -54,17 +47,18 @@ export default function Learn({ session, page, initialSkill = '' }) {
     const data = await (await call('/learn/course', { skill: name, language })).json()
     setPicks({})
     setAnswer('')
-    await save({ skill: name, data, completed_at: null })
+    setOpen({ skill: name, data, completed_at: null })
+    await load()
   })
 
   const finish = () => run(async () => {
-    const right = open.data.quiz.filter((q, i) => picks[i] === q.answer).length
-    const total = open.data.quiz.length
-    if (right < Math.ceil(total * 0.8)) return `Quiz: ${right}/${total}. Read the lessons and try again.`
-    const result = await (await call('/learn/review', { task: open.data.project, answer })).json()
-    if (!result.passed) return `Quiz passed. Project: ${result.feedback}`
-    await save({ ...open, completed_at: new Date().toISOString() })
-    return `Completed. Certificate and badge earned. ${result.feedback}`
+    const body = { skill: open.skill, picks: open.data.quiz.map((q, i) => picks[i] ?? null), answer }
+    const result = await (await call('/learn/finish', body)).json()
+    if (result.passed) {
+      setOpen({ ...open, completed_at: new Date().toISOString() })
+      await load()
+    }
+    return result.message
   })
 
   const certificate = async (course) => (await call('/learn/certificate', { name: fullName.trim(), skill: course.skill })).blob()
