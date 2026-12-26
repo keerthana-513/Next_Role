@@ -1,36 +1,32 @@
-# NextRole
+# CodeAlpha_LanguageTranslationTool
 
-AI career agent: chat, resume upload and tailoring, job description matching, courses with certificates and badges, mock interview, English communication test, job tracker, calendar, notifications and progress dashboard.
+Task 1 of the CodeAlpha Artificial Intelligence Internship.
 
-Stack: React, Vite, Tailwind, FastAPI, Supabase, Gemini, sentence-transformers.
+A web app where you type text, pick source and target languages, and get the translation instantly.
 
-## Setup (Windows)
+## Features
+- Text input with source language (or auto-detect) and target language selection
+- Translation through Google Translate (via the `deep-translator` library, no API key needed)
+- Clear display of the translated text
+- Copy button (built into the output box)
+- Text-to-speech playback of the translation (gTTS)
 
-1. Copy `.env.example` to `.env` and fill in your keys. Never commit `.env`.
-2. In the Supabase SQL Editor, run the files in `supabase/` in number order.
-3. Backend:
+## Tech Stack
+Python, Streamlit, deep-translator, gTTS
 
-       python -m venv .venv
-       .venv\Scripts\activate
-       pip install -r backend/requirements.txt -r backend/requirements-dev.txt
-       cd backend
-       python -m uvicorn main:app --reload
+## Run Locally
+```bash
+git clone https://github.com/<your-username>/CodeAlpha_LanguageTranslationTool.git
+cd CodeAlpha_LanguageTranslationTool
+pip install -r requirements.txt
+streamlit run app.py
+```
+The app opens at http://localhost:8501. An internet connection is required.
 
-4. Frontend, in a second terminal:
+## How It Works
+1. The user enters text and chooses the languages.
+2. The text is sent to the Google Translate service through `deep-translator`.
+3. The translated text is shown on screen, with a copy button and an optional audio player.
 
-       cd frontend
-       npm install
-       npm run dev
-
-## Tests
-
-- `python -m pytest -q` in `backend/`
-- `npm run build` in `frontend/`
-- `python evaluate.py` in `backend/` prints precision, recall, F1 and faithfulness for JD matching. It uses 3 Gemini calls on 3 small made-up cases, so treat the numbers as a smoke check.
-
-## Limits
-
-- Gemini quotas can cause error 429.
-- The app never submits applications. Follow-up drafts are copy-only.
-- Pronunciation scores are rough AI estimates.
-- Not built yet: Gmail updates, application approval, deployment.
+## Author
+<Your Name> - CodeAlpha AI Intern
