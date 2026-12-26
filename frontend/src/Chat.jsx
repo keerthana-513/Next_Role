@@ -6,13 +6,21 @@ import { supabase } from './supabase.js'
 const API = import.meta.env.VITE_API_URL || 'http://localhost:8000'
 const btn = 'cursor-pointer rounded-lg border border-burgundy/30 px-3 py-2 text-sm disabled:opacity-50'
 
+// Resume replies start with this tag; only those get download buttons
+const TAG = /^\s*\[RESUME\]\s*/
+
 // Attached file text goes to Gemini, but the chat shows only the file name
-function Bubble({ content, mine }) {
-  const [text, name] = mine ? content.split(/\n\nAttached file (.+?):\n/) : [content]
+function Bubble({ content, mine, onDownload }) {
+  const [text, name] = mine ? content.split(/\n\nAttached file (.+?):\n/) : [content.replace(TAG, '')]
   return (
     <div className={`max-w-[85%] whitespace-pre-wrap break-words rounded-xl px-4 py-2 ${mine ? 'ml-auto w-fit bg-[#70303F] text-white shadow-md' : 'panel'}`}>
       {text.split(/\*\*(.+?)\*\*/).map((part, i) => (i % 2 ? <strong key={i}>{part}</strong> : part))}
       {name && <span className="mt-2 block rounded-lg bg-white/20 px-3 py-2 text-sm">📎 {name}</span>}
+      {!mine && TAG.test(content) && (
+        <span className="mt-3 flex gap-2">
+          {[['pdf', 'PDF'], ['docx', 'Word']].map(([format, label]) => <button key={format} onClick={() => onDownload(text, format)} className="cursor-pointer rounded-lg border border-current px-3 py-1 text-sm font-bold">Download {label}</button>)}
+        </span>
+      )}
     </div>
   )
 }
@@ -73,6 +81,18 @@ export default function Chat({ session, history }) {
     return data
   }
 
+  async function download(content, format) {
+    try {
+      const res = await fetch(`${API}/resume/export`, { method: 'POST', headers: { ...auth, 'Content-Type': 'application/json' }, body: JSON.stringify({ content, format }) })
+      if (!res.ok) throw new Error('Could not create the file. Try again.')
+      const a = document.createElement('a')
+      a.href = URL.createObjectURL(await res.blob())
+      a.download = `resume.${format}`
+      a.click()
+      URL.revokeObjectURL(a.href)
+    } catch (err) { setNote(err.message) }
+  }
+
   async function attach(e) {
     const picked = e.target.files[0]
     e.target.value = ''
@@ -96,10 +116,13 @@ export default function Chat({ session, history }) {
     setBusy(true)
     setNote('')
     try {
+      const { data: me, error: profileError } = await supabase.from('profiles').select('full_name,resume_text,details').eq('id', session.user.id).maybeSingle()
+      if (profileError) throw profileError
+      const profile = me ? `Name: ${me.full_name ?? ''}\nEmail: ${session.user.email}\nDetails: ${JSON.stringify(me.details ?? {})}\nResume:\n${me.resume_text ?? ''}`.slice(0, 30000) : ''
       const { reply } = await call('/chat', {
         method: 'POST',
         headers: { ...auth, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ messages: next.slice(-39).map((m) => ({ role: m.role, text: m.content })) }),
+        body: JSON.stringify({ profile, messages: next.slice(-39).map((m) => ({ role: m.role, text: m.content })) }),
       })
       let id = chatId
       if (!id) {
@@ -115,7 +138,7 @@ export default function Chat({ session, history }) {
       ])
       setMessages([...next, { role: 'model', content: reply }])
       setInput('')
-      if (voice) say(reply)
+      if (voice) say(reply.replace(TAG, ''))
       setFile(null)
       if (error) setNote(error.message)
     } catch (err) {
@@ -154,7 +177,7 @@ export default function Chat({ session, history }) {
         <div className="flex-1 space-y-3 overflow-y-auto py-3">
           {!messages.length && <p className="text-center text-burgundy">Ask about your career.</p>}
           {messages.map((m, i) => (
-            <Bubble key={i} content={m.content} mine={m.role === 'user'} />
+            <Bubble key={i} content={m.content} mine={m.role === 'user'} onDownload={download} />
           ))}
         </div>
         <p role="status" className="text-sm text-burgundy">{busy ? 'Please wait' : note}</p>
