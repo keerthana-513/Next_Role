@@ -23,7 +23,7 @@ async function toWav(blob) {
   return new Blob([view], { type: 'audio/wav' })
 }
 
-export default function MicButton({ session, onText, onError, disabled }) {
+export default function MicButton({ session, onText, onAudio, onError, disabled }) {
   const [state, setState] = useState('idle')
   const rec = useRef(null)
 
@@ -46,10 +46,13 @@ export default function MicButton({ session, onText, onError, disabled }) {
       setState('working')
       try {
         const body = new FormData()
-        body.append('file', await toWav(new Blob(chunks)), 'voice.wav')
+        const wav = await toWav(new Blob(chunks))
+        body.append('file', wav, 'voice.wav')
+        const extra = onAudio?.(wav)
         const res = await fetch(`${API}/voice/transcribe`, { method: 'POST', headers: { Authorization: `Bearer ${session.access_token}` }, body })
         const data = await res.json()
         if (!res.ok) throw new Error(data.detail)
+        await extra
         onText(data.text)
       } catch (err) { onError(err.message) }
       setState('idle')

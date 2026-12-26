@@ -15,3 +15,14 @@ def test_score_and_coach(monkeypatch):
     monkeypatch.setattr(comm, "ask", lambda *a: {"better": "I am a student.", "tip": "t", "next": "q"})
     assert client.post("/comm/coach", json=body).json()["better"] == "I am a student."
     app.dependency_overrides.clear()
+
+
+def test_pronounce(monkeypatch):
+    app.dependency_overrides[current_user] = lambda: {"id": "u"}
+    client = TestClient(app)
+    audio = {"file": ("v.wav", b"RIFF", "audio/wav")}
+    monkeypatch.setattr(comm, "gemini", lambda *a, **k: '{"score": 130, "tip": "t"}')
+    assert client.post("/comm/pronounce", files=audio).json() == {"score": 100, "tip": "t"}
+    monkeypatch.setattr(comm, "gemini", lambda *a, **k: "[]")
+    assert client.post("/comm/pronounce", files=audio).status_code == 502
+    app.dependency_overrides.clear()

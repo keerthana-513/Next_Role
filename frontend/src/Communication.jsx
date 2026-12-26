@@ -16,8 +16,10 @@ export default function Communication({ session }) {
   const [reply, setReply] = useState(null)
   const [note, setNote] = useState('')
   const [busy, setBusy] = useState(false)
+  const [sound, setSound] = useState(null)
+  const [sounds, setSounds] = useState([])
 
-  const ask = (q) => { setQuestion(q); setAnswer(''); say(q) }
+  const ask = (q) => { setQuestion(q); setAnswer(''); setSound(null); say(q) }
 
   async function call(path, list) {
     const res = await fetch(`${API}${path}`, {
@@ -30,7 +32,23 @@ export default function Communication({ session }) {
     return data
   }
 
+  // A failed pronunciation check never blocks the test
+  async function listen(wav) {
+    setSound(null)
+    const body = new FormData()
+    body.append('file', wav, 'voice.wav')
+    try {
+      const res = await fetch(`${API}/comm/pronounce`, { method: 'POST', headers: { Authorization: `Bearer ${session.access_token}` }, body })
+      const data = await res.json()
+      if (res.ok && data.score !== null) setSound(data)
+      else setNote('Pronunciation was not scored for this answer.')
+    } catch { setNote('Pronunciation was not scored for this answer.') }
+  }
+
+  const average = sounds.length ? Math.round(sounds.reduce((sum, s) => sum + s.score, 0) / sounds.length) : null
+
   function begin() {
+    setSounds([])
     setMode('test'); setTurns([]); setResult(null); setNote(''); ask(questions[0])
   }
 
@@ -42,6 +60,7 @@ export default function Communication({ session }) {
     setBusy(true)
     setNote('')
     const list = [...turns, { question, answer }]
+    const heard = sound ? [...sounds, sound] : sounds
     try {
       if (mode === 'coach') {
         const r = await call('/comm/coach', [{ question, answer }])
@@ -51,12 +70,18 @@ export default function Communication({ session }) {
         say(`${r.better}. ${r.tip}. ${r.next}`)
       } else if (list.length < questions.length) {
         setTurns(list)
+        setSounds(heard)
         ask(questions[list.length])
       } else {
         const r = await call('/comm/score', list)
+        setSounds(heard)
         setResult(r)
         setMode('done')
-        const { error } = await supabase.from('interviews').insert({ role: 'English Communication Test', ...r })
+        const { error } = await supabase.from('interviews').insert({
+          role: 'English Communication Test',
+          score: r.score,
+          feedback: heard.length ? `${r.feedback} Pronunciation: ${Math.round(heard.reduce((sum, s) => sum + s.score, 0) / heard.length)}/100.` : r.feedback,
+        })
         if (error) setNote(`Score not saved: ${error.message}`)
       }
     } catch (err) { setNote(err.message) }
@@ -73,7 +98,7 @@ export default function Communication({ session }) {
           <p className="panel rounded-xl p-4">{question}</p>
           {answer && <p>You said: {answer}</p>}
           <div className="flex flex-wrap gap-2">
-            <MicButton key={question} session={session} disabled={busy} onError={setNote} onText={setAnswer} />
+            <MicButton key={question} session={session} disabled={busy} onError={setNote} onText={setAnswer} onAudio={mode === 'test' ? listen : undefined} />
             <button onClick={() => say(question)} className="cursor-pointer text-sm underline">Hear again</button>
             <button onClick={send} disabled={busy || !answer.trim()} className={btn}>Send answer</button>
           </div>
@@ -83,6 +108,10 @@ export default function Communication({ session }) {
         <section className="space-y-3 panel rounded-xl p-4">
           <h2 className="text-xl font-bold text-burgundy">Score: {result.score}/100</h2>
           <p>{result.feedback}</p>
+          {average !== null && <div>
+            <h3 className="font-bold">Pronunciation: {average}/100 (rough AI estimate)</h3>
+            {sounds.map((s, i) => <p key={i} className="text-sm">{s.tip}</p>)}
+          </div>}
           {result.score < LOW && <button onClick={coach} className={btn}>Be my communication coach</button>}
           <button onClick={begin} className="block cursor-pointer underline">Take the test again</button>
         </section>

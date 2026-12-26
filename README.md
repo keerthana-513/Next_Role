@@ -32,5 +32,5 @@ Stack: React, Vite, Tailwind, FastAPI, Supabase, Gemini, sentence-transformers.
 
 - Gemini quotas can cause error 429.
 - The app never submits applications. Follow-up drafts are copy-only.
-- The communication test scores transcripts, not pronunciation.
+- Pronunciation scores are rough AI estimates.
 - Not built yet: Gmail updates, application approval, deployment.
