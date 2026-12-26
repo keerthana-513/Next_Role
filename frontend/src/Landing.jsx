@@ -1,3 +1,4 @@
+import Logo from './Logo.jsx'
 const serif = { fontFamily: '"DejaVu Serif", Georgia, serif' }
 
 const delay = (seconds) => ({ '--delay': `${seconds}s` })
@@ -22,7 +23,7 @@ export default function Landing({ onAuth }) {
   return (
     <div className="mx-auto flex min-h-screen max-w-6xl flex-col px-5 sm:px-10">
       <header className="flex items-center justify-between py-5">
-        <span className="text-xl font-bold text-burgundy">NextRole</span>
+        <span className="flex items-center gap-2 text-xl font-bold text-burgundy"><Logo className="h-6 w-6" />NextRole</span>
         <nav className="flex items-center gap-4 text-sm">
           <button onClick={() => onAuth('signin')} className="cursor-pointer"><span className="hidden sm:inline">Already have an account? </span>Sign in</button>
           <button onClick={() => onAuth('signup')} className="cursor-pointer rounded-full bg-burgundy px-5 py-2 font-bold text-white">Sign up</button>

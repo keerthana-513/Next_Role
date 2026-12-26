@@ -1,3 +1,4 @@
+import Logo from './Logo.jsx'
 import { useState } from 'react'
 import { Search, Award, Speech, Bell, BookOpen, Briefcase, Calendar, ChartColumn, FileText, History, MessageSquare, Medal, Mic, Target, User } from 'lucide-react'
 import Ask from './Ask.jsx'
@@ -38,7 +39,7 @@ export default function Workspace({ session }) {
   return (
     <div className="flex h-dvh">
       <nav className="flex shrink-0 flex-col gap-1 overflow-y-auto bg-burgundy p-2 text-white sm:w-60 sm:p-3">
-        <p className="hidden px-3 pb-2 text-xl font-bold sm:block">NextRole</p>
+        <p className="hidden items-center gap-2 px-3 pb-2 text-xl font-bold sm:flex"><Logo className="h-6 w-6" />NextRole</p>
         {groups.map(([group, items]) => (
           <div key={group} className="flex flex-col gap-1">
             {group && <p className="mt-3 hidden px-3 text-xs text-white/60 sm:block">{group}</p>}
