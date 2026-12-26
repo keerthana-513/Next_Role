@@ -17,7 +17,7 @@ function Bubble({ content, mine }) {
   )
 }
 
-export default function Chat({ session }) {
+export default function Chat({ session, history }) {
   const [chats, setChats] = useState([])
   const [chatId, setChatId] = useState(null)
   const [messages, setMessages] = useState([])
@@ -136,8 +136,7 @@ export default function Chat({ session }) {
 
   return (
     <div className="flex h-full min-w-0 flex-1 flex-col sm:flex-row">
-      <aside className="flex max-h-40 shrink-0 flex-col gap-2 overflow-y-auto border-burgundy/20 bg-tint p-3 sm:max-h-none sm:w-60 sm:border-r">
-        <button disabled={busy} onClick={() => openChat(null)} className={btn}>New chat</button>
+      {history && <aside className="slide-in flex max-h-40 shrink-0 flex-col gap-2 overflow-y-auto border-burgundy/20 bg-tint p-3 sm:max-h-none sm:w-60 sm:border-r">
         <input aria-label="Search chats" placeholder="Search chats" value={search} onChange={(e) => setSearch(e.target.value)} className="panel rounded-lg px-3 py-2 text-sm placeholder:text-white/70" />
         {chats.filter((c) => c.title.toLowerCase().includes(search.toLowerCase())).map((c) => (
           <div key={c.id} className={`flex items-center gap-1 rounded ${c.id === chatId ? 'bg-cream font-bold' : ''}`}>
@@ -146,9 +145,12 @@ export default function Chat({ session }) {
             <button disabled={busy} onClick={() => remove(c)} title="Delete chat" aria-label={`Delete ${c.title}`} className="cursor-pointer p-1 text-burgundy"><Trash2 size={15} /></button>
           </div>
         ))}
-      </aside>
+      </aside>}
       <section className="flex min-h-0 flex-1 flex-col p-3">
-        <button onClick={exportChat} disabled={!messages.length} className={`${btn} self-end`}>Export chat</button>
+        <div className="flex justify-end gap-2">
+          <button disabled={busy} onClick={() => openChat(null)} className={btn}>New chat</button>
+          <button onClick={exportChat} disabled={!messages.length} className={btn}>Export chat</button>
+        </div>
         <div className="flex-1 space-y-3 overflow-y-auto py-3">
           {!messages.length && <p className="text-center text-burgundy">Ask about your career.</p>}
           {messages.map((m, i) => (

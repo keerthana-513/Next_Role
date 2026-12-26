@@ -25,6 +25,19 @@ body { background: linear-gradient(160deg, #F7EEDD, #F1E4CC 45%, #E3CBB8) fixed;
 .panel button.bg-burgundy { background: var(--color-cream); color: var(--color-burgundy); }
 main article, main section.grid > div { box-shadow: 0 3px 10px rgb(59 0 16 / .12); transition: translate .2s, box-shadow .2s; }
 main article:hover, main section.grid > div:hover { translate: 0 -3px; box-shadow: 0 10px 22px rgb(59 0 16 / .25); }
-.icon-btn { transition: translate .15s, box-shadow .15s, background-color .15s; }
-.icon-btn:hover, .icon-btn:focus-visible { background: rgb(255 255 255 / .18); box-shadow: 0 6px 14px rgb(0 0 0 / .55); translate: 0 -2px; }
+/* Every button lifts and casts a shadow under the pointer, then presses in on click */
+button, label:has(input[type=file]) { transition: translate .2s, scale .15s, box-shadow .2s, background-color .2s; }
+:is(button:not(:disabled), label:has(input[type=file])):is(:hover, :focus-visible) { translate: 0 -2px; box-shadow: 0 8px 18px rgb(59 0 16 / .35); }
+:is(button:not(:disabled), label:has(input[type=file])):active { translate: 0 1px; scale: .97; box-shadow: 0 2px 6px rgb(59 0 16 / .3); }
+
+/* Sidebar */
+.nav-btn svg { transition: rotate .25s, scale .25s; }
+.nav-btn:hover { background: rgb(255 255 255 / .16); }
+nav .nav-btn:is(:hover, :focus-visible) { box-shadow: 0 8px 16px rgb(0 0 0 / .55); }
+.nav-btn:hover svg { rotate: -10deg; scale: 1.2; }
+.nav-active, .nav-active:hover { background: var(--color-cream); color: var(--color-burgundy); font-weight: 700; }
+
+@keyframes slide-in { from { opacity: 0; translate: -24px 0; } }
+@media (prefers-reduced-motion: no-preference) { .slide-in { animation: slide-in .3s ease-out backwards; } }
+@media (prefers-reduced-motion: reduce) { button, label, .nav-btn svg { transition: none !important; } }
 @media (prefers-reduced-motion: no-preference) { main { animation: rise .4s ease-out backwards; } }

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Search, Award, Speech, Bell, BookOpen, Briefcase, Calendar, ChartColumn, FileText, MessageSquare, Medal, Mic, Target, User } from 'lucide-react'
+import { Search, Award, Speech, Bell, BookOpen, Briefcase, Calendar, ChartColumn, FileText, History, MessageSquare, Medal, Mic, Target, User } from 'lucide-react'
 import Ask from './Ask.jsx'
 import Chat from './Chat.jsx'
 import Communication from './Communication.jsx'
@@ -12,31 +12,49 @@ import Match from './Match.jsx'
 import Profile from './Profile.jsx'
 import Resumes from './Resumes.jsx'
 
-const items = [
-  ['Chat', MessageSquare], ['Profile', User], ['JD Match', Target], ['Mock Interview', Mic], ['Ask My Docs', Search], ['Communication Test', Speech], ['My Resumes', FileText], ['Job Tracker', Briefcase], ['Calendar', Calendar],
-  ['My Learnings', BookOpen], ['My Certificates', Award], ['Badges', Medal], ['Notifications', Bell], ['Progress Dashboard', ChartColumn],
+// Ordered as the journey runs: learn, practise, apply, track
+const groups = [
+  ['', [['Chat', MessageSquare], ['History', History], ['Profile', User]]],
+  ['Learn', [['My Learnings', BookOpen], ['My Certificates', Award], ['Badges', Medal]]],
+  ['Practise', [['Communication Test', Speech], ['Mock Interview', Mic]]],
+  ['Apply', [['My Resumes', FileText], ['Ask My Docs', Search], ['JD Match', Target], ['Job Tracker', Briefcase]]],
+  ['Track', [['Calendar', Calendar], ['Notifications', Bell], ['Progress Dashboard', ChartColumn]]],
 ]
 
 export default function Workspace({ session }) {
   const [page, setPage] = useState('Chat')
   const [skill, setSkill] = useState('')
   const learn = (name) => { setSkill(name); setPage('My Learnings') }
-  const [tip, setTip] = useState(null)
-  // Fixed position, so the scrolling sidebar does not cut the name off
-  const show = (name) => (e) => {
-    const box = e.currentTarget.getBoundingClientRect()
-    setTip({ name, top: box.top + box.height / 2, left: box.right + 10 })
+  const [history, setHistory] = useState(false)
+  const open = (name) => {
+    setSkill('')
+    if (name === 'History') {
+      setHistory(page !== 'Chat' || !history)
+      return setPage('Chat')
+    }
+    if (name === 'Chat') setHistory(false)
+    setPage(name)
   }
-  const hide = () => setTip(null)
   return (
     <div className="flex h-dvh">
-      <nav className="flex shrink-0 flex-col gap-1 overflow-y-auto bg-burgundy p-2 text-white">
-        {items.map(([name, Icon]) => (
-          <button key={name} aria-label={name} onClick={() => { setSkill(''); setPage(name); hide() }} onMouseEnter={show(name)} onMouseLeave={hide} onFocus={show(name)} onBlur={hide} className={`icon-btn cursor-pointer rounded-lg p-2 ${page === name ? 'bg-white/20' : ''}`}><Icon size={20} /></button>
+      <nav className="flex shrink-0 flex-col gap-1 overflow-y-auto bg-burgundy p-2 text-white sm:w-60 sm:p-3">
+        <p className="hidden px-3 pb-2 text-xl font-bold sm:block">NextRole</p>
+        {groups.map(([group, items]) => (
+          <div key={group} className="flex flex-col gap-1">
+            {group && <p className="mt-3 hidden px-3 text-xs text-white/60 sm:block">{group}</p>}
+            {items.map(([name, Icon]) => {
+              const active = name === 'History' ? history && page === 'Chat' : page === name && !(name === 'Chat' && history)
+              return (
+                <button key={name} title={name} aria-label={name} aria-pressed={active} onClick={() => open(name)} className={`nav-btn flex shrink-0 cursor-pointer items-center gap-3 rounded-lg px-2 py-2 text-left text-sm sm:px-3 ${active ? 'nav-active' : ''}`}>
+                  <Icon size={19} className="shrink-0" />
+                  <span className="hidden sm:inline">{name}</span>
+                </button>
+              )
+            })}
+          </div>
         ))}
       </nav>
-      {tip && <span role="tooltip" style={{ top: tip.top, left: tip.left }} className="pointer-events-none fixed z-20 -translate-y-1/2 whitespace-nowrap rounded-lg bg-burgundy px-3 py-1.5 text-sm font-bold text-white shadow-lg">{tip.name}</span>}
-      {page === 'Chat' && <Chat session={session} />}
+      {page === 'Chat' && <Chat session={session} history={history} />}
       {page === 'Profile' && <div className="flex-1 overflow-y-auto"><Profile session={session} /></div>}
       {page === 'My Resumes' && <div className="flex-1 overflow-y-auto"><Resumes session={session} /></div>}
       {['My Learnings', 'My Certificates', 'Badges'].includes(page) && <div className="flex-1 overflow-y-auto"><Learn key={page} page={page} session={session} initialSkill={skill} /></div>}
