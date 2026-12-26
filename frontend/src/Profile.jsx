@@ -5,7 +5,7 @@ const API = import.meta.env.VITE_API_URL || 'http://localhost:8000'
 const button = 'cursor-pointer rounded-full bg-burgundy px-6 py-3 font-bold text-white disabled:opacity-60'
 
 const input = 'mt-1 w-full rounded-lg border border-burgundy/30 bg-white p-2 font-normal disabled:bg-gray-100'
-const fields = [['full_name', 'Full name'], ['phone', 'Phone'], ['city', 'City'], ['college', 'College'], ['degree', 'Degree and year'], ['linkedin', 'LinkedIn'], ['github', 'GitHub']]
+const fields = [['full_name', 'Full name'], ['phone', 'Phone'], ['city', 'City'], ['college', 'College'], ['degree', 'Degree and year'], ['linkedin', 'LinkedIn'], ['github', 'GitHub'], ['target_role', 'Target role'], ['cgpa', 'CGPA'], ['portfolio', 'Portfolio link']]
 
 // Fill what a resume states clearly. College and degree are left to the user.
 function basics(text) {
