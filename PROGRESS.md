@@ -92,3 +92,5 @@ Verify approval, proof and Gmail, then Step 11.
     cd frontend && npm install && npm run dev
 
 - Course completion now checked by the backend (supabase/010_course_check.sql). Tested with a stubbed database; not tested on real Supabase.
+
+- Calendar: month view for any year (1900-2100) with named important dates (supabase/013_important_dates.sql). Build and browser check with stubbed data; real Supabase not tested.

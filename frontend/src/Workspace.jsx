@@ -5,6 +5,7 @@ import Ask from './Ask.jsx'
 import Chat from './Chat.jsx'
 import Communication from './Communication.jsx'
 import Dashboard from './Dashboard.jsx'
+import MonthCalendar from './MonthCalendar.jsx'
 import Dates from './Dates.jsx'
 import Interview from './Interview.jsx'
 import Jobs from './Jobs.jsx'
@@ -62,7 +63,7 @@ export default function Workspace({ session }) {
       {page === 'Mock Interview' && <div className="flex-1 overflow-y-auto"><Interview session={session} /></div>}
       {page === 'Job Tracker' && <div className="flex-1 overflow-y-auto"><Jobs /></div>}
       {page === 'Communication Test' && <div className="flex-1 overflow-y-auto"><Communication session={session} /></div>}
-      {['Calendar', 'Notifications'].includes(page) && <div className="flex-1 overflow-y-auto"><Dates key={page} page={page} /></div>}
+      {['Calendar', 'Notifications'].includes(page) && <div className="flex-1 overflow-y-auto">{page === 'Calendar' ? <MonthCalendar /> : <Dates key={page} page={page} />}</div>}
       {page === 'Progress Dashboard' && <div className="flex-1 overflow-y-auto"><Dashboard /></div>}
       {page === 'Ask My Docs' && <div className="flex-1 overflow-y-auto"><Ask session={session} /></div>}
       {page === 'JD Match' && <div className="flex-1 overflow-y-auto"><Match session={session} onLearn={learn} /></div>}
